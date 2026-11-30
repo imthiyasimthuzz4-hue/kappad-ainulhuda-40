@@ -2785,223 +2785,402 @@ section {
 }
 
 @media (max-width: 640px) {
-  section {
-    padding: 3rem 1rem;
+  /* Unified Section Gutters & Side Padding */
+  section,
+  .coastal-section,
+  .campus-showcase-section,
+  .campus-revelation-section,
+  .institutions-section,
+  .conference-section,
+  .timeline-section,
+  .schedule-section,
+  .reach-section,
+  .wishes-section {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    padding-top: 3.2rem !important;
+    padding-bottom: 2.8rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
+  .section-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Typography & Headings Alignment */
+  .section-badge {
+    font-size: 0.74rem !important;
+    padding: 0.3rem 0.85rem !important;
+    margin-bottom: 0.65rem !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .section-title {
+    font-size: clamp(1.55rem, 5.2vw, 1.85rem) !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0.01em !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .coastal-ml-sub,
+  .campus-ml-title {
+    font-family: 'Anek Malayalam', 'Outfit', sans-serif !important;
+    font-size: 1rem !important;
+    line-height: 1.65 !important;
+    color: #fde68a !important;
+    font-weight: 700 !important;
+    margin: 0.35rem 0 0.85rem !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    display: block !important;
+  }
+
+  .section-desc {
+    font-size: 0.88rem !important;
+    line-height: 1.6 !important;
+    color: #cbd5e1 !important;
+    margin-bottom: 1.8rem !important;
+  }
+
+  /* Hero Section Alignment */
   .hero-parallax-section {
     min-height: auto;
-    padding-top: 4.8rem;
-    padding-bottom: 2.2rem;
+    padding-top: 5.8rem !important;
+    padding-bottom: 2rem;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    box-sizing: border-box;
+  }
+
+  .kappad-historic-lead-pill {
+    font-size: 0.74rem !important;
+    padding: 0.4rem 0.75rem !important;
+    line-height: 1.45 !important;
+    text-align: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0.7rem;
+    word-break: break-word;
   }
 
   .hero-top-badge {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.85rem;
-    margin-bottom: 1rem;
+    font-size: 0.7rem;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 1.2rem;
   }
 
   .official-poster-wrapper {
-    max-width: 100%;
-    border-radius: 14px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0.7rem 0.5rem !important;
+    border-radius: 14px !important;
+    border-width: 2.5px !important;
+    margin: 0 auto 1.4rem !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7) !important;
+    position: relative;
   }
 
   .hero-official-poster-img {
-    border-radius: 14px;
+    border-radius: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
   }
 
+  .vintage-stamp-badge {
+    width: 48px !important;
+    height: 48px !important;
+    top: -26px !important;
+    right: 4px !important;
+    border-width: 1.5px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+    z-index: 10;
+  }
+
+  .stamp-top { font-size: 0.36rem !important; }
+  .stamp-num { font-size: 0.95rem !important; }
+  .stamp-bottom { font-size: 0.3rem !important; }
+
   .hero-action-row {
+    display: flex;
     flex-direction: column;
     width: 100%;
-    gap: 0.65rem;
-    margin-top: 1.5rem;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
   }
 
   .hero-action-row .btn {
     width: 100%;
     justify-content: center;
-    padding: 0.75rem 1.2rem;
-    font-size: 0.9rem;
-  }
-
-  .campus-gallery-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .campus-photo-card {
-    border-radius: 16px;
-  }
-
-  .photo-img-wrap {
-    aspect-ratio: 16 / 10;
-  }
-
-  .campus-photo-meta {
-    padding: 1.3rem;
-  }
-
-  .campus-photo-meta h3 {
-    font-size: 1.15rem;
-  }
-
-  .meta-desc {
+    padding: 0.8rem 1.2rem;
     font-size: 0.88rem;
+    border-radius: 999px;
   }
 
-  .institutions-grid,
-  .reach-grid {
-    grid-template-columns: 1fr;
+  .scroll-down-hint {
+    display: none !important;
   }
 
-  .inst-card {
-    padding: 1.4rem;
-    border-radius: 16px;
-  }
-
-  .inst-name {
-    font-size: 1.15rem;
-  }
-
-  .inst-tab {
-    font-size: 0.8rem;
-    padding: 0.4rem 0.9rem;
-  }
-
-  .section-title {
-    font-size: 1.75rem;
-  }
-
-  .section-desc {
-    font-size: 0.95rem;
-    margin-bottom: 2rem;
-  }
-
+  /* Countdown Card & Grid (Overflow-Proof) */
   .countdown-card {
-    padding: 1.5rem 1rem;
-    justify-content: center;
-    text-align: center;
+    padding: 1.3rem 0.6rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    border-radius: 16px !important;
+    margin-bottom: 2.5rem;
   }
 
   .countdown-header {
+    text-align: center;
     align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .countdown-grid {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 0.2rem !important;
+    box-sizing: border-box !important;
   }
 
   .timer-box {
-    min-width: 65px;
-    padding: 0.6rem 0.5rem;
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    padding: 0.5rem 0.15rem !important;
+    border-radius: 8px !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
   }
 
   .timer-number {
-    font-size: 1.6rem;
+    font-size: 1.3rem !important;
+    line-height: 1 !important;
+  }
+
+  .timer-label {
+    font-size: 0.54rem !important;
+    letter-spacing: 0.04em !important;
+    margin-top: 0.25rem !important;
   }
 
   .timer-sep {
-    font-size: 1.2rem;
+    font-size: 0.95rem !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
   }
 
+  /* Uniform Cards across Sections */
+  .kappad-history-grid,
+  .institutions-grid,
+  .reach-grid,
+  .campus-cards-grid,
   .conf-features-grid,
   .stats-counter-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
+    gap: 1.2rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  .maritime-meta-row {
-    grid-template-columns: 1fr;
-    padding: 1.2rem;
-    gap: 1.2rem;
+  .kappad-hist-card,
+  .inst-card,
+  .timeline-card,
+  .conf-feat-card,
+  .session-card,
+  .reach-card,
+  .wish-form,
+  .wish-bubble,
+  .campus-main-photo-card {
+    padding: 1.25rem 1.05rem !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
   }
 
-  .sea-canvas {
-    height: 240px;
+  .kappad-hist-card h4,
+  .inst-name,
+  .timeline-card h3,
+  .conf-feat-card h3,
+  .session-body h4,
+  .reach-card h3,
+  .campus-photo-meta h3 {
+    font-size: 1.12rem !important;
+    line-height: 1.35 !important;
+    margin-bottom: 0.3rem !important;
   }
 
-  .sailing-vessel {
-    width: 125px;
-    height: 95px;
-    top: 22%;
+  .hist-ml,
+  .inst-ml-sub,
+  .timeline-ml {
+    font-family: 'Anek Malayalam', 'Outfit', sans-serif !important;
+    font-size: 0.88rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 0.6rem !important;
+    display: block !important;
   }
 
+  .kappad-hist-card p,
+  .inst-desc,
+  .timeline-card p,
+  .conf-feat-card p,
+  .session-body p,
+  .reach-card p,
+  .meta-desc {
+    font-size: 0.88rem !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Institutions Filter Tabs (Balanced Centering) */
+  .inst-filter-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    margin-bottom: 1.6rem !important;
+    width: 100% !important;
+  }
+
+  .inst-tab {
+    font-size: 0.75rem !important;
+    padding: 0.38rem 0.8rem !important;
+    border-radius: 999px !important;
+  }
+
+  /* Schedule Day Tabs */
+  .schedule-day-tabs {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    margin-bottom: 1.6rem !important;
+    width: 100% !important;
+  }
+
+  .day-tab-btn {
+    flex: 1 1 0 !important;
+    text-align: center !important;
+    padding: 0.5rem 0.3rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Timeline Header Flex Alignment */
+  .timeline-card-header {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .timeline-year {
+    font-size: 0.78rem !important;
+    padding: 0.25rem 0.6rem !important;
+  }
+
+  .timeline-phase-tag {
+    font-size: 0.68rem !important;
+    padding: 0.2rem 0.55rem !important;
+  }
+
+  /* Address & Venue Card */
   .campus-address-card {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 1.4rem;
-    gap: 1.2rem;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 1.25rem 1.05rem !important;
+    gap: 1rem !important;
   }
 
   .addr-btn {
-    width: 100%;
-    justify-content: center;
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 0.88rem !important;
   }
 
-  .session-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .session-time {
-    min-width: auto;
-  }
-
+  /* Footer Alignment */
   .footer-top {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1.4rem !important;
   }
 
   .footer-dates-badge {
-    text-align: left;
-    width: 100%;
+    text-align: left !important;
+    width: 100% !important;
   }
 
-  .vintage-stamp-badge {
-    width: 64px;
-    height: 64px;
-    top: -14px;
-    right: -8px;
+  .footer-title {
+    font-size: 1.15rem !important;
+    line-height: 1.3 !important;
   }
 
-  .stamp-top {
-    font-size: 0.48rem;
+  .footer-sub {
+    font-size: 0.88rem !important;
+    line-height: 1.4 !important;
   }
 
-  .stamp-num {
-    font-size: 1.35rem;
+  .site-footer {
+    padding: 3rem 1rem 5.8rem !important;
   }
 
-  .stamp-bottom {
-    font-size: 0.4rem;
-  }
-
+  /* Floating Audio & Fast Auto-Tour Controls (Clean Separation, No Overlap) */
   .audio-control-bar {
-    bottom: 3.4rem;
-    left: 0.8rem;
-    max-width: calc(100vw - 150px);
-    z-index: 1000;
+    bottom: 3.2rem !important;
+    left: 0.5rem !important;
+    z-index: 1000 !important;
+    max-width: 50% !important;
   }
 
-  .cinematic-control-bar {
-    bottom: 3.4rem;
-    right: 0.8rem;
-    z-index: 1000;
+  .audio-player-pill {
+    padding: 0.35rem 0.6rem 0.35rem 0.4rem !important;
+    gap: 0.35rem !important;
   }
 
   .track-meta {
-    display: none;
-  }
-
-  .cin-text {
-    display: inline-block;
-    font-size: 0.75rem;
+    display: none !important;
   }
 
   .audio-track-info {
-    max-width: 110px;
+    max-width: 80px !important;
+  }
+
+  .track-title {
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .cinematic-control-bar {
+    bottom: 3.2rem !important;
+    right: 0.5rem !important;
+    z-index: 1000 !important;
+    max-width: 48% !important;
   }
 
   .cinematic-btn {
-    padding: 0.55rem 0.95rem;
-    border-radius: 999px;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    border-radius: 999px !important;
+  }
+
+  .cin-text {
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+  }
+
+  .voyager-tooltip {
+    display: none !important;
   }
 }
 
@@ -4319,16 +4498,4 @@ section {
   filter: none !important;
 }
 
-@media (max-width: 640px) {
-  .official-poster-wrapper {
-    max-width: 100%;
-    padding: 0.75rem 0.6rem;
-    border-radius: 14px;
-    border-width: 2.5px !important;
-    margin-bottom: 1.8rem;
-  }
-  
-  .hero-official-poster-img {
-    border-radius: 8px;
-  }
-}
+
