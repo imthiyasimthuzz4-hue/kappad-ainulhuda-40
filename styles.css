@@ -646,7 +646,7 @@ body.rhythm-hit .official-poster-wrapper {
    ========================================================================== */
 .audio-control-bar {
   position: fixed;
-  bottom: 5.5rem;
+  bottom: 6.35rem;
   left: 1.5rem;
   z-index: 1000;
 }
@@ -794,7 +794,7 @@ body.rhythm-hit .official-poster-wrapper {
 /* Streamlined 2X Fast Auto Tour Control */
 .cinematic-control-bar {
   position: fixed;
-  bottom: 5.5rem;
+  bottom: 6.35rem;
   right: 1.5rem;
   z-index: 1000;
   display: flex;
@@ -3917,7 +3917,7 @@ section {
 
 .voyager-tooltip {
   position: absolute;
-  bottom: 36px;
+  bottom: 34px;
   white-space: nowrap;
   background: rgba(3, 10, 28, 0.95);
   border: 1px solid rgba(245, 158, 11, 0.5);
