@@ -74,23 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Universal Mobile Touch/Click Audio Unlock (Unconditional single gesture)
-  const unlockAudioOnTouch = () => {
-    if (bgThemeAudio && bgThemeAudio.paused) {
-      bgThemeAudio.play().then(() => {
-        updateAudioUI(true);
-      }).catch(err => console.log('Audio unlock waiting:', err));
-    }
-    window.removeEventListener('touchstart', unlockAudioOnTouch);
-    window.removeEventListener('touchend', unlockAudioOnTouch);
-    window.removeEventListener('click', unlockAudioOnTouch);
-  };
-  window.addEventListener('touchstart', unlockAudioOnTouch, { once: true, passive: true });
-  window.addEventListener('touchend', unlockAudioOnTouch, { once: true, passive: true });
-  window.addEventListener('click', unlockAudioOnTouch, { once: true });
-
   /* ==========================================================================
-     2. Official Theme Song Audio Player
+     2. Official Theme Song Audio Player (Strict Foreground-Only Playback)
      ========================================================================== */
   const bgThemeAudio = document.getElementById('bgThemeAudio');
   const audioToggleBtn = document.getElementById('audioToggleBtn');
@@ -102,8 +87,12 @@ document.addEventListener('DOMContentLoaded', () => {
   let isSongPlaying = false;
 
   function startThemeSong() {
-    if (!bgThemeAudio) return;
+    if (!bgThemeAudio || document.hidden) return;
     bgThemeAudio.play().then(() => {
+      if (document.hidden) {
+        bgThemeAudio.pause();
+        return;
+      }
       isSongPlaying = true;
       updateAudioUI(true);
     }).catch(err => {
@@ -116,7 +105,38 @@ document.addEventListener('DOMContentLoaded', () => {
     bgThemeAudio.pause();
     isSongPlaying = false;
     updateAudioUI(false);
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+    }
   }
+
+  function forceStopAudioOnBackground() {
+    if (bgThemeAudio && !bgThemeAudio.paused) {
+      bgThemeAudio.pause();
+    }
+    isSongPlaying = false;
+    updateAudioUI(false);
+    if (typeof stopAutoScroll === 'function') {
+      stopAutoScroll();
+    }
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.metadata = null;
+      } catch (e) {}
+    }
+  }
+
+  // Stop audio immediately when mobile browser is minimized, tab switched, backed out, or closed
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      forceStopAudioOnBackground();
+    }
+  });
+  window.addEventListener('pagehide', forceStopAudioOnBackground);
+  window.addEventListener('beforeunload', forceStopAudioOnBackground);
+  window.addEventListener('blur', forceStopAudioOnBackground);
+  window.addEventListener('freeze', forceStopAudioOnBackground);
 
   function toggleAudioPlayback() {
     if (isSongPlaying) {
@@ -530,6 +550,268 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         targetEl.scrollIntoView({ behavior: 'smooth' });
       }
+    });
+  });
+
+  /* ==========================================================================
+     11. Hasani Sanad Graduates Gallery (102 Scholars across 6 Batches)
+     ========================================================================== */
+  const graduatesGrid = document.getElementById('graduatesGrid');
+  const batchTabs = document.querySelectorAll('.batch-tab');
+  const batchCountText = document.getElementById('batchCountText');
+
+  // Build 6 structured batches totaling 102 scholar slots (ready for user's photos & names)
+  const batchConfig = [
+    { id: 'batch1', label: 'BATCH 01', count: 17, range: 'Scholars #001 – #017' },
+    { id: 'batch2', label: 'BATCH 02', count: 17, range: 'Scholars #018 – #034' },
+    { id: 'batch3', label: 'BATCH 03', count: 17, range: 'Scholars #035 – #051' },
+    { id: 'batch4', label: 'BATCH 04', count: 17, range: 'Scholars #052 – #068' },
+    { id: 'batch5', label: 'BATCH 05', count: 17, range: 'Scholars #069 – #085' },
+    { id: 'batch6', label: 'BATCH 06', count: 17, range: 'Scholars #086 – #102' }
+  ];
+
+  const hasaniScholars = [];
+  let serialCounter = 1;
+  batchConfig.forEach(b => {
+    for (let i = 1; i <= b.count; i++) {
+      hasaniScholars.push({
+        serial: String(serialCounter).padStart(3, '0'),
+        batchId: b.id,
+        batchLabel: b.label,
+        slotInBatch: i,
+        name: `Hasani Scholar #${String(serialCounter).padStart(3, '0')}`,
+        photo: '' // Ready to attach scholar portrait photo path
+      });
+      serialCounter++;
+    }
+  });
+
+  function renderGraduates(selectedBatch) {
+    if (!graduatesGrid) return;
+    graduatesGrid.innerHTML = '';
+
+    let visibleList;
+    if (selectedBatch === 'all') {
+      // Show 18 representative preview cards (3 per batch) so page stays fast, while individual batches show all 17
+      visibleList = [];
+      batchConfig.forEach(b => {
+        visibleList.push(...hasaniScholars.filter(s => s.batchId === b.id).slice(0, 3));
+      });
+      if (batchCountText) {
+        batchCountText.textContent = 'Previewing all 6 Batches (102 Scholars Total) — Select any Batch 01–06 above to view full batch list';
+      }
+    } else {
+      visibleList = hasaniScholars.filter(s => s.batchId === selectedBatch);
+      const activeCfg = batchConfig.find(b => b.id === selectedBatch);
+      if (batchCountText && activeCfg) {
+        batchCountText.textContent = `${activeCfg.label}: ${activeCfg.count} Hasani Sanad Scholars (${activeCfg.range} • Photos Updating)`;
+      }
+    }
+
+    const fragment = document.createDocumentFragment();
+    visibleList.forEach(scholar => {
+      const card = document.createElement('div');
+      card.className = 'graduate-card';
+      card.innerHTML = `
+        <div class="grad-photo-frame">
+          ${scholar.photo
+            ? `<img src="${scholar.photo}" alt="${scholar.name}" loading="lazy">`
+            : `<svg viewBox="0 0 64 64" class="grad-avatar-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                 <circle cx="32" cy="22" r="11"/>
+                 <path d="M 14 54 C 14 40, 50 40, 50 54"/>
+                 <path d="M 20 14 L 32 8 L 44 14 L 32 20 Z" stroke="#f59e0b" fill="rgba(245,158,11,0.18)"/>
+               </svg>
+               <span class="grad-photo-tag">Photo Ready</span>`
+          }
+        </div>
+        <span class="grad-batch-pill">${scholar.batchLabel} • SANAD 2026</span>
+        <div class="grad-name">${scholar.name}</div>
+        <div class="grad-meta">Jamia Ainul Huda • Batch ${scholar.batchLabel.replace('BATCH ', '')}</div>
+      `;
+      fragment.appendChild(card);
+    });
+    graduatesGrid.appendChild(fragment);
+  }
+
+  renderGraduates('all');
+
+  batchTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      batchTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderGraduates(tab.getAttribute('data-batch'));
+    });
+  });
+
+  /* ==========================================================================
+     12. 40th Anniversary Souvenir Pre-Booking (~₹400)
+     ========================================================================== */
+  const souvenirForm = document.getElementById('souvenirForm');
+  const souvQty = document.getElementById('souvQty');
+  const souvTotalPrice = document.getElementById('souvTotalPrice');
+  const souvenirReceipt = document.getElementById('souvenirReceipt');
+
+  const SOUVENIR_UNIT_PRICE = 400;
+
+  if (souvQty && souvTotalPrice) {
+    souvQty.addEventListener('change', () => {
+      const qty = parseInt(souvQty.value, 10) || 1;
+      souvTotalPrice.textContent = `₹${(qty * SOUVENIR_UNIT_PRICE).toLocaleString('en-IN')}`;
+    });
+  }
+
+  if (souvenirForm) {
+    souvenirForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('souvName').value.trim();
+      const phone = document.getElementById('souvPhone').value.trim();
+      const qty = parseInt(souvQty.value, 10) || 1;
+      const mode = document.getElementById('souvDelivery').value;
+      const address = document.getElementById('souvAddress').value.trim();
+      const total = qty * SOUVENIR_UNIT_PRICE;
+
+      if (!name || !phone || !address) return;
+
+      const bookingId = 'AH40-' + Math.floor(1000 + Math.random() * 9000);
+      const bookings = JSON.parse(localStorage.getItem('ainulhuda_souvenir_bookings') || '[]');
+      bookings.unshift({ bookingId, name, phone, qty, total, mode, address, date: new Date().toISOString() });
+      localStorage.setItem('ainulhuda_souvenir_bookings', JSON.stringify(bookings.slice(0, 20)));
+
+      if (souvenirReceipt) {
+        const waText = encodeURIComponent(
+          `Assalamu Alaikum! Souvenir Pre-Booking Confirmation\nBooking ID: ${bookingId}\nName: ${name}\nCopies: ${qty}\nApprox Total: Rs.${total}\nMode: ${mode}\nAddress: ${address}`
+        );
+        souvenirReceipt.style.display = 'block';
+        souvenirReceipt.innerHTML = `
+          <strong>✅ പ്രീ-ബുക്കിംഗ് രേഖപ്പെടുത്തി! (Pre-Booking Recorded)</strong><br>
+          <span>Booking ID: <strong>${escapeHTML(bookingId)}</strong></span><br>
+          <span>Name: <strong>${escapeHTML(name)}</strong> • Copies: <strong>${qty}</strong> (Approx. ₹${total.toLocaleString('en-IN')})</span><br>
+          <span>Mode: ${escapeHTML(mode)}</span><br><br>
+          <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.55rem 1rem;font-size:0.82rem;">📲 SAVE / SHARE BOOKING SLIP</a>
+        `;
+      }
+
+      souvenirForm.reset();
+      if (souvTotalPrice) souvTotalPrice.textContent = '₹400';
+    });
+  }
+
+  /* ==========================================================================
+     13. Interactive Event Helpdesk Q&A Chat Board ("ചാറ്റ് ബോർഡ്")
+     ========================================================================== */
+  const chatbotMessages = document.getElementById('chatbotMessages');
+  const chatbotForm = document.getElementById('chatbotForm');
+  const chatbotInput = document.getElementById('chatbotInput');
+  const chatChips = document.querySelectorAll('.chat-chip');
+
+  function appendChatMessage(htmlContent, isUser = false) {
+    if (!chatbotMessages) return;
+    const msgWrap = document.createElement('div');
+    msgWrap.className = `chat-msg ${isUser ? 'user-msg' : 'bot-msg'}`;
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    msgWrap.innerHTML = `
+      <div class="chat-bubble">${htmlContent}</div>
+      <span class="chat-time">${isUser ? 'You' : 'Ainul Huda Guide'} • ${timeStr}</span>
+    `;
+    chatbotMessages.appendChild(msgWrap);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+  }
+
+  function generateBotReply(queryRaw) {
+    const q = queryRaw.toLowerCase();
+
+    // Match Today's program / schedule / paripadi / date
+    if (
+      q.includes('ഇന്ന്') || q.includes('ഇന്നത്തെ') || q.includes('പരിപാടി') || q.includes('ഷെഡ്യൂൾ') ||
+      q.includes('today') || q.includes('program') || q.includes('schedule') || q.includes('timetable') ||
+      q.includes('innathe') || q.includes('paripadi') || q.includes('24') || q.includes('25') || q.includes('26')
+    ) {
+      const now = new Date();
+      const m = now.getMonth(); // Dec = 11
+      const d = now.getDate();
+      const y = now.getFullYear();
+
+      if (y === 2026 && m === 11 && d === 24) {
+        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 24 (Day 1) പരിപാടികൾ:</strong></p>
+                <p>• <strong>09:00 AM:</strong> പതാക ഉയർത്തൽ & ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ മഖാം സിയാറത്ത്<br>
+                   • <strong>04:30 PM:</strong> ഉദ്ഘാടന സമ്മേളനം & പൂർവ്വ വിദ്യാർത്ഥി സംഗമം<br>
+                   • <strong>07:30 PM:</strong> ആത്മീയ മജ്ലിസ് & അനുസ്മരണ പ്രഭാഷണം</p>`;
+      }
+      if (y === 2026 && m === 11 && d === 25) {
+        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 25 (Day 2) പരിപാടികൾ:</strong></p>
+                <p>• <strong>10:00 AM:</strong> അക്കാദമിക് സെമിനാർ & യൂത്ത് കോൺക്ലേവ്<br>
+                   • <strong>02:30 PM:</strong> 12 അൽ ഹുദാ സ്ഥാപനങ്ങളുടെ മഹാ സംഗമം<br>
+                   • <strong>07:00 PM:</strong> കൾച്ചറൽ ഈവനിംഗ് & മദ്ഹ് മജ്ലിസ്</p>`;
+      }
+      if (y === 2026 && m === 11 && d === 26) {
+        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 26 (Day 3 - ഗ്രാൻഡ് ഫിനാലെ):</strong></p>
+                <p>• <strong>10:00 AM:</strong> ഉലമാ-ഉമറാ സമ്മേളനം<br>
+                   • <strong>04:30 PM:</strong> <strong>ഹസനി സനദ് ദാന മഹാ സമ്മേളനം</strong> (100+ പണ്ഡിതർക്ക് സനദ് സമർപ്പണം & പ്രാർത്ഥന)</p>`;
+      }
+
+      return `<p><strong>🗓️ സമ്മേളന തീയതി: 2026 ഡിസംബർ 24, 25, 26 (കാപ്പാട്)</strong></p>
+              <p>• <strong>ഡിസംബർ 24 (Day 1):</strong> പതാക ഉയർത്തൽ, മഖാം സിയാറത്ത് (9 AM), ഉദ്ഘാടനം (4:30 PM), ആത്മീയ മജ്ലിസ്.<br>
+                 • <strong>ഡിസംബർ 25 (Day 2):</strong> അക്കാദമിക് സെമിനാർ (10 AM), 12 സ്ഥാപനങ്ങളുടെ സംഗമം (2:30 PM), മദ്ഹ് മജ്ലിസ്.<br>
+                 • <strong>ഡിസംബർ 26 (Day 3):</strong> ഉലമാ സംഗമം (10 AM), <strong>ഹസനി സനദ് ദാന സമ്മേളനം (4:30 PM)</strong>.</p>
+              <p class="chat-sub-hint">സമ്പൂർണ്ണ പ്രോഗ്രാം ലിസ്റ്റ് ലഭിച്ചാലുടൻ ഇവിടെ അപ്ഡേറ്റ് ചെയ്യുന്നതാണ്!</p>`;
+    }
+
+    // Match Souvenir
+    if (q.includes('സുവനീർ') || q.includes('ബുക്ക') || q.includes('വില') || q.includes('souvenir') || q.includes('book') || q.includes('price') || q.includes('400')) {
+      return `<p><strong>📖 40-ാം വാർഷിക സുവനീർ (പ്രീ-ബുക്കിംഗ്):</strong></p>
+              <p>ഐനുൽ ഹുദയുടെ 40 വർഷത്തെ ചരിത്രവും, PKK ബാവയുടെയും ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെയും ഓർമ്മകളും, 100+ ഹസനി പണ്ഡിതരുടെ ഫോട്ടോകളും അടങ്ങുന്ന സുവനീറിന്റെ ഏകദേശ വില <strong>₹400</strong> ആണ്.</p>
+              <p>മുകളിലുള്ള <a href="#souvenir" style="color:#fde68a;text-decoration:underline;">Souvenir Pre-Booking</a> ഭാഗത്ത് ഇപ്പോൾ തന്നെ കോപ്പികൾ ബുക്ക് ചെയ്യാം!</p>`;
+    }
+
+    // Match Sanad / Graduates / 100 scholars / Batches
+    if (q.includes('സനദ്') || q.includes('പണ്ഡിത') || q.includes('കുട്ടികൾ') || q.includes('ബാച്ച്') || q.includes('sanad') || q.includes('grad') || q.includes('batch') || q.includes('100')) {
+      return `<p><strong>🎓 ഹസനി സനദ് ദാനം & 100+ പണ്ഡിതർ:</strong></p>
+              <p>ജാമിഅ: ഐനുൽ ഹുദയിൽ നിന്നും <strong>6 ബാച്ചുകളിലായി 100-ലധികം</strong> ഹസനി പണ്ഡിതരാണ് ഇത്തവണ സനദ് സ്വീകരിച്ച് പുറത്തിറങ്ങുന്നത്. ഡിസംബർ 26 വൈകുന്നേരം 4:30-ന് സനദ് ദാന സമ്മേളനം നടക്കും.</p>
+              <p>ബാച്ച് തിരിച്ചുള്ള വിവരങ്ങൾ <a href="#graduates" style="color:#fde68a;text-decoration:underline;">Graduates Gallery</a> ഭാഗത്ത് കാണാം.</p>`;
+    }
+
+    // Match Location / How to reach / Kappad / Bus / Auto
+    if (q.includes('വഴി') || q.includes('എത്ത') || q.includes('സ്ഥലം') || q.includes('കാപ്പാട്') || q.includes('ബസ്') || q.includes('ഓട്ടോ') || q.includes('route') || q.includes('reach') || q.includes('location') || q.includes('map') || q.includes('where')) {
+      return `<p><strong>📍 കാപ്പാട് വേദിയിലേക്ക് എത്തിച്ചേരാൻ:</strong></p>
+              <p>• <strong>ബസ് മാർഗ്ഗം:</strong> NH 66-ൽ <strong>തിരുവങ്ങൂർ (Thiruvangoor)</strong> ഇറങ്ങുക (കോഴിക്കോട് നിന്ന് ~₹25).<br>
+                 • <strong>ഓട്ടോ:</strong> തിരുവങ്ങൂർ നിന്ന് കാപ്പാട് ഐനുൽ ഹുദാ കാമ്പസിലേക്ക് ~₹30–₹45.<br>
+                 • <strong>ട്രെയിൻ:</strong> കൊയിലാണ്ടി (9 km) / കോഴിക്കോട് (18 km).<br>
+                 • <strong>വിലാസം:</strong> Kappad Ainul Huda Orphanage & Jamia Ainul Huda, Kappad P.O., Kozhikode - 673304.</p>`;
+    }
+
+    // Match History / PKK Bava / Khazi / 1986
+    if (q.includes('ബാവ') || q.includes('ഖാസി') || q.includes('ചരിത്ര') || q.includes('bava') || q.includes('khazi') || q.includes('1498') || q.includes('1986') || q.includes('history')) {
+      return `<p><strong>⛵ ചരിത്രമുറങ്ങുന്ന കാപ്പാടും ഐനുൽ ഹുദയും:</strong></p>
+              <p>1498-ൽ വാസ്കോഡഗാമയുടെ കപ്പലുകൾ അടുത്ത കാപ്പാട് തീരത്ത്, 1986-ൽ മഹാനായ <strong>പി.കെ.കെ. ബാവയുടെ (PKK Bava)</strong> വിശുദ്ധ ചിന്തയിലും സമുന്നത പണ്ഡിതൻ <strong>ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ</strong> നേതൃത്വത്തിലുമാണ് അനാഥ മക്കൾക്ക് തണലായി ഐനുൽ ഹുദാ ഉദയം ചെയ്തത്. ഇന്ന് 12 സ്ഥാപനങ്ങളുടെ മഹാ വിജ്ഞാന സാമ്രാജ്യമായി വളർന്നിരിക്കുന്നു!</p>`;
+    }
+
+    // Default helpful response
+    return `<p>നന്ദി! <strong>കാപ്പാട് ഐനുൽ ഹുദാ 40-ാം വാർഷികത്തെക്കുറിച്ച്</strong> അറിയാൻ താഴെ കൊടുത്ത ബട്ടണുകളിൽ ക്ലിക്ക് ചെയ്യുകയോ ചോദ്യം ചോദിക്കുകയോ ചെയ്യാം:</p>
+            <p class="chat-sub-hint">• <em>"ഇന്നത്തെ പരിപാടി എന്താണ്?"</em><br>• <em>"സുവനീർ വില എത്രയാണ്?"</em><br>• <em>"കാപ്പാട് എങ്ങനെ എത്താം?"</em><br>• <em>"സനദ് ദാനം എപ്പോൾ?"</em></p>`;
+  }
+
+  function handleChatQuery(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    appendChatMessage(`<p>${escapeHTML(clean)}</p>`, true);
+    setTimeout(() => {
+      const replyHtml = generateBotReply(clean);
+      appendChatMessage(replyHtml, false);
+    }, 220);
+  }
+
+  if (chatbotForm && chatbotInput) {
+    chatbotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleChatQuery(chatbotInput.value);
+      chatbotInput.value = '';
+    });
+  }
+
+  chatChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const q = chip.getAttribute('data-query');
+      if (q) handleChatQuery(q);
     });
   });
 
