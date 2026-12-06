@@ -4691,14 +4691,15 @@ section {
 
 .souvenir-price-ribbon {
   position: absolute;
-  top: 1.2rem;
-  right: 1.2rem;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 15;
   background: linear-gradient(135deg, #be123c, #d97706);
   border: 1.5px solid #fef08a;
   border-radius: 14px;
   padding: 0.45rem 0.95rem;
   text-align: center;
-  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(217, 119, 6, 0.45);
 }
 
 .souvenir-price-ribbon .price-lbl {
@@ -4718,10 +4719,11 @@ section {
 }
 
 .souvenir-book-mockup {
-  width: 220px;
-  height: 295px;
-  margin: 0.5rem auto 1.6rem;
+  width: 215px;
+  height: 285px;
+  margin: 2.4rem auto 1.6rem;
   position: relative;
+  z-index: 2;
   display: flex;
   border-radius: 6px 16px 16px 6px;
   box-shadow: -10px 14px 30px rgba(0, 0, 0, 0.75), 0 0 30px rgba(245, 158, 11, 0.22);
