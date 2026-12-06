@@ -515,9 +515,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const percent = progress * 100;
 
     if (voyagerShipAnchor) {
-      // Bound the ship between 2% and 94% of the width
-      const shipPos = Math.max(2, Math.min(94, percent));
+      // Bound the ship between 3% and 95% of the width
+      const shipPos = Math.max(3, Math.min(95, percent));
       voyagerShipAnchor.style.left = shipPos + '%';
+
+      const voyagerTooltip = document.getElementById('voyagerTooltip');
+      if (voyagerTooltip) {
+        if (shipPos < 18) {
+          voyagerTooltip.style.left = '0';
+          voyagerTooltip.style.right = 'auto';
+          voyagerTooltip.style.transform = 'translateX(0)';
+        } else if (shipPos > 82) {
+          voyagerTooltip.style.left = 'auto';
+          voyagerTooltip.style.right = '0';
+          voyagerTooltip.style.transform = 'translateX(0)';
+        } else {
+          voyagerTooltip.style.left = '50%';
+          voyagerTooltip.style.right = 'auto';
+          voyagerTooltip.style.transform = 'translateX(-50%)';
+        }
+      }
     }
 
     if (voyagerStageText) {
