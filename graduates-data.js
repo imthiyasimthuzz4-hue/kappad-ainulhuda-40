@@ -48,6 +48,11 @@ window.HASANI_BATCHES = [
         "localPath": "assets/graduates/batch 16/Anas Bin Samad.jpeg"
       },
       {
+        "name": "MUhammad Ali",
+        "photo": "assets/graduates/batch%2016/MUhammad%20Ali.jpeg",
+        "localPath": "assets/graduates/batch 16/MUhammad Ali.jpeg"
+      },
+      {
         "name": "Suhail N",
         "photo": "assets/graduates/batch%2016/Suhail%20N.jpeg",
         "localPath": "assets/graduates/batch 16/Suhail N.jpeg"

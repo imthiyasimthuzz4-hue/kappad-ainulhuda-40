@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kappad-ainulhuda-40
+    name: ainulhuda
     env: static
     staticPublishPath: .
     routes:
