@@ -4,36 +4,39 @@
    ========================================================================== */
 
 :root {
-  --navy-darkest: #04091d;
-  --navy-bg: #060d26;
-  --navy-card: rgba(8, 17, 48, 0.85);
-  --navy-card-border: rgba(223, 173, 59, 0.22);
-  --poster-navy: #0a1445;
+  /* Strict 3-Color Executive Dark Theme: Obsidian Navy + Crisp White + Matte Gold */
+  --navy-darkest: #0A1120;
+  --navy-bg: #0E172A;
+  --navy-card: #121D33;
+  --navy-card-border: rgba(212, 175, 55, 0.25);
+  --poster-navy: #0A1120;
   
-  --crimson-main: #b81440;
-  --crimson-dark: #940e32;
-  --crimson-light: #e11d48;
+  /* Neutralize loud crimson/magenta into refined dark slate & gold */
+  --crimson-main: #D4AF37;
+  --crimson-dark: #B5922B;
+  --crimson-light: #E2C04D;
   
-  --gold-main: #dfad3b;
-  --gold-bright: #f5c563;
-  --gold-glow: rgba(223, 173, 59, 0.35);
+  --gold-main: #D4AF37;
+  --gold-bright: #E2C04D;
+  --gold-glow: rgba(212, 175, 55, 0.2);
 
-  --vintage-amber: #dfad3b;
-  --vintage-gold: #f5c563;
-  --vintage-cream: #fcf8ee;
-  --vintage-parchment: #ede3cc;
-  --vintage-card-bg: rgba(7, 15, 42, 0.88);
+  --vintage-amber: #D4AF37;
+  --vintage-gold: #D4AF37;
+  --vintage-cream: #F8FAFC;
+  --vintage-parchment: #CBD5E1;
+  --vintage-card-bg: #121D33;
 
-  --text-white: #ffffff;
-  --text-light: #fcf8ee;
-  --text-muted: #9aa8c7;
-  --text-dark: #0f172a;
+  --text-white: #F8FAFC;
+  --text-light: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-dark: #0A1120;
 
-  --font-malayalam: 'Anek Malayalam', 'Gayathri', sans-serif;
-  --font-vintage: 'Playfair Display', 'Cinzel', Georgia, serif;
-  --font-display: 'Playfair Display', 'Outfit', serif;
-  --font-head: 'Outfit', 'Playfair Display', sans-serif;
-  --font-ui: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  /* Official Fixed Font System: Montserrat (English) + Noto Sans Malayalam (Malayalam) */
+  --font-malayalam: 'Noto Sans Malayalam', sans-serif;
+  --font-vintage: 'Montserrat', 'Noto Sans Malayalam', sans-serif;
+  --font-display: 'Montserrat', 'Noto Sans Malayalam', sans-serif;
+  --font-head: 'Montserrat', 'Noto Sans Malayalam', sans-serif;
+  --font-ui: 'Montserrat', 'Noto Sans Malayalam', sans-serif;
 
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -2831,7 +2834,7 @@ section {
 
   .coastal-ml-sub,
   .campus-ml-title {
-    font-family: 'Anek Malayalam', 'Outfit', sans-serif !important;
+    font-family: var(--font-malayalam);
     font-size: 1rem !important;
     line-height: 1.65 !important;
     color: #fde68a !important;
@@ -3023,7 +3026,7 @@ section {
   .hist-ml,
   .inst-ml-sub,
   .timeline-ml {
-    font-family: 'Anek Malayalam', 'Outfit', sans-serif !important;
+    font-family: var(--font-malayalam);
     font-size: 0.88rem !important;
     line-height: 1.55 !important;
     margin-bottom: 0.6rem !important;
@@ -3189,7 +3192,7 @@ section {
    ========================================================================== */
 .coastal-ml-sub {
   display: block;
-  font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: clamp(1rem, 2.2vw, 1.25rem);
   color: #fde68a;
   margin: 0.4rem 0 1rem;
@@ -3247,7 +3250,7 @@ section {
 
 .hist-ml {
   display: block;
-  font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: 0.95rem;
   color: #fde68a;
   margin-bottom: 0.75rem;
@@ -3302,7 +3305,7 @@ section {
 
 .revelation-ml {
   display: block;
-  font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: clamp(1.15rem, 2.8vw, 1.7rem);
   color: #fbbf24;
   font-weight: 700;
@@ -3922,7 +3925,7 @@ section {
   background: rgba(3, 10, 28, 0.95);
   border: 1px solid rgba(245, 158, 11, 0.5);
   color: #fbbf24;
-  font-family: 'Anek Malayalam', 'Outfit', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0.22rem 0.65rem;
@@ -4020,7 +4023,7 @@ section {
 
 .campus-ml-title {
   display: block;
-  font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: clamp(1.15rem, 2.5vw, 1.6rem);
   color: #fbbf24;
   font-weight: 700;
@@ -4120,7 +4123,7 @@ section {
 }
 
 .campus-sub-ml {
-  font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: 0.95rem;
   color: #fde68a;
   font-weight: 600;
@@ -4439,7 +4442,7 @@ section {
   color: #fef08a;
   padding: 0.55rem 1.3rem;
   border-radius: 999px;
-  font-family: 'Anek Malayalam', 'Outfit', sans-serif;
+  font-family: var(--font-malayalam);
   font-size: clamp(0.85rem, 1.8vw, 1.05rem);
   font-weight: 700;
   margin-bottom: 1.3rem;
@@ -5253,4 +5256,463 @@ section {
     min-height: 230px;
     max-height: 300px;
   }
+}
+
+/* ==========================================================================
+   MINIMALIST 3-COLOR EXECUTIVE DARK THEME (NO GRADIENTS / OFFICIAL FONTS)
+   Palette: #0A1120 (Deep Obsidian) | #111A2E (Slate Surface) | #D4AF37 (Gold) | #F8FAFC (White)
+   Typography: Montserrat (English) & Noto Sans Malayalam (Malayalam)
+   ========================================================================== */
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui) !important;
+}
+
+.coastal-ml-sub,
+.campus-ml-title,
+.hist-ml,
+.inst-ml-sub,
+.timeline-ml,
+.book-ml-title,
+.booking-head p,
+.panel-header-strip small,
+.chat-bubble,
+.chat-chip,
+.kappad-historic-lead-pill,
+.schedule-update-pill,
+.voyager-tooltip {
+  font-family: var(--font-malayalam) !important;
+}
+
+/* 1. Pure Flat Dark Canvas (Zero Multi-Color Gradients) */
+html,
+body,
+.preloader,
+.parallax-sky,
+.coastal-sky-canvas,
+.coastal-ambient-waves,
+.coastal-section,
+.campus-revelation-section,
+.campus-showcase-section,
+.graduates-section,
+.souvenir-section,
+.conference-section,
+.milestones-section,
+.institutions-section,
+.schedule-section,
+.reach-section,
+.wishes-section,
+.site-footer {
+  background: #0A1120 !important;
+  background-image: none !important;
+}
+
+/* Subtle alternating section contrast using solid dark navy only */
+.coastal-section,
+.graduates-section,
+.schedule-section,
+.wishes-section {
+  background: #0D1628 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Soften atmospheric blobs/sunbeams so backdrop remains minimal & refined */
+.coastal-ambient-sun,
+.ambient-sunbeam-rays,
+.ambient-palm-silhouette,
+.coastal-sun,
+.vintage-film-grain {
+  opacity: 0.25 !important;
+}
+
+/* 2. Flat Solid Cards with Clean Single 1px Borders (No Multi-Color Mixing) */
+.countdown-card,
+.kappad-hist-card,
+.highlight-hist-card,
+.maritime-panorama-card,
+.timeline-card,
+.inst-card,
+.highlight-inst,
+.campus-main-photo-card,
+.conf-feat-card,
+.session-card,
+.highlight-session,
+.reach-card,
+.highlight-fare-card,
+.campus-address-card,
+.graduate-card,
+.souvenir-showcase-card,
+.souvenir-booking-card,
+.comment-board-panel,
+.event-chatbot-panel,
+.wish-form,
+.wish-bubble,
+.c-stat-box,
+.stat-counter-item,
+.timer-box {
+  background: #111A2E !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+.highlight-hist-card,
+.highlight-inst,
+.highlight-session,
+.highlight-fare-card,
+.timer-box.highlight-box,
+.c-stat-box.highlight-box,
+.event-chatbot-panel,
+.souvenir-showcase-card,
+.souvenir-booking-card {
+  border-color: rgba(212, 175, 55, 0.38) !important;
+}
+
+.kappad-hist-card:hover,
+.inst-card:hover,
+.campus-main-photo-card:hover,
+.graduate-card:hover,
+.reach-card:hover,
+.conf-feat-card:hover {
+  background: #16223A !important;
+  border-color: #D4AF37 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Clean Official Poster Plaque */
+.official-poster-wrapper {
+  background: #FFFFFF !important;
+  border: 2px solid #D4AF37 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6) !important;
+}
+
+.vintage-stamp-badge {
+  background: #0A1120 !important;
+  border: 1.5px solid #D4AF37 !important;
+  color: #D4AF37 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+}
+
+.stamp-top,
+.stamp-bottom {
+  color: #E2E8F0 !important;
+}
+
+/* 3. Flat Solid Buttons (No Gradients Anywhere) */
+.enter-experience-btn,
+.btn-gold,
+.souvenir-submit-btn,
+.chatbot-send-btn {
+  background: #D4AF37 !important;
+  background-image: none !important;
+  color: #0A1120 !important;
+  border: 1px solid #D4AF37 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+  font-weight: 700 !important;
+  animation: none !important;
+}
+
+.enter-experience-btn:hover,
+.btn-gold:hover,
+.souvenir-submit-btn:hover,
+.chatbot-send-btn:hover {
+  background: #E2C04D !important;
+  border-color: #E2C04D !important;
+  color: #0A1120 !important;
+}
+
+.btn-crimson,
+.btn-outline,
+.cinematic-btn,
+.audio-btn {
+  background: #16223A !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-crimson:hover,
+.btn-outline:hover,
+.cinematic-btn:hover,
+.audio-btn:hover {
+  background: #1E2D4A !important;
+  border-color: #D4AF37 !important;
+  color: #D4AF37 !important;
+}
+
+.brand-logo-badge,
+.preloader-bar,
+.timeline-line {
+  background: #D4AF37 !important;
+  background-image: none !important;
+}
+
+.brand-logo-badge {
+  color: #0A1120 !important;
+}
+
+.site-header.scrolled,
+.drawer-panel,
+.audio-player-pill {
+  background: rgba(10, 17, 32, 0.96) !important;
+  border-color: rgba(212, 175, 55, 0.3) !important;
+}
+
+/* 4. Consistent Single-Color Badges, Pills & Tabs */
+.section-badge,
+.coastal-badge,
+.hero-top-badge,
+.kappad-historic-lead-pill,
+.hist-year-badge,
+.highlight-yr,
+.timeline-year,
+.timeline-phase-tag,
+.inst-cat-badge,
+.grad-batch-pill,
+.reach-fare-tag,
+.batch-status-badge,
+.schedule-update-pill,
+.batch-status-bar,
+.chatbot-badge,
+.chat-chip {
+  background: #16223A !important;
+  background-image: none !important;
+  color: #D4AF37 !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.inst-tab,
+.batch-tab,
+.tab-btn {
+  background: #111A2E !important;
+  background-image: none !important;
+  color: #CBD5E1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.inst-tab.active,
+.batch-tab.active,
+.tab-btn.active {
+  background: #D4AF37 !important;
+  background-image: none !important;
+  color: #0A1120 !important;
+  border-color: #D4AF37 !important;
+  box-shadow: none !important;
+}
+
+.tab-btn.active .tab-day,
+.tab-btn.active .tab-date {
+  color: #0A1120 !important;
+}
+
+/* 5. Typography Color Hierarchy (Only White, Muted Slate, and Gold) */
+.section-title,
+.campus-photo-meta h3,
+.inst-name,
+.timeline-card h3,
+.kappad-hist-card h4,
+.conf-feat-card h3,
+.reach-card h4,
+.grad-name,
+.booking-head h3,
+.panel-header-strip h3,
+.chatbot-header h3,
+.footer-title {
+  color: #F8FAFC !important;
+  text-shadow: none !important;
+}
+
+.coastal-ml-sub,
+.campus-ml-title,
+.hist-ml,
+.inst-ml-sub,
+.timeline-ml,
+.booking-head p,
+.panel-header-strip small,
+.timer-number,
+.fare-num,
+.c-stat-num,
+.stat-number,
+.souvenir-total-bar strong,
+.book-ml-title,
+.track-meta {
+  color: #D4AF37 !important;
+  text-shadow: none !important;
+}
+
+.section-desc,
+.kappad-hist-card p,
+.inst-desc,
+.timeline-card p,
+.conf-feat-card p,
+.reach-card p,
+.session-body p,
+.meta-desc,
+.grad-meta,
+.souvenir-highlights li,
+.footer-addr {
+  color: #CBD5E1 !important;
+}
+
+.badge-dot,
+.cin-pulse-dot,
+.chatbot-online-status i {
+  background: #D4AF37 !important;
+  box-shadow: none !important;
+}
+
+.chatbot-online-status {
+  color: #CBD5E1 !important;
+}
+
+/* 6. Souvenir Mockup & Chat Board Clean 3-Color Styling */
+.souvenir-price-ribbon {
+  background: #D4AF37 !important;
+  background-image: none !important;
+  border: 1px solid #F8FAFC !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+.souvenir-price-ribbon .price-lbl,
+.souvenir-price-ribbon .price-val {
+  color: #0A1120 !important;
+}
+
+.book-spine {
+  background: #0A1120 !important;
+  border-right: 2px solid #D4AF37 !important;
+}
+
+.book-cover {
+  background: #111A2E !important;
+  border: 2px solid #D4AF37 !important;
+}
+
+.book-sub {
+  color: #CBD5E1 !important;
+}
+
+.book-emblem-circle {
+  background: #0A1120 !important;
+  border: 2px solid #D4AF37 !important;
+  color: #D4AF37 !important;
+  box-shadow: none !important;
+}
+
+.grad-photo-frame {
+  background: #0A1120 !important;
+  border: 1.5px dashed rgba(212, 175, 55, 0.5) !important;
+}
+
+.grad-photo-tag {
+  color: #CBD5E1 !important;
+}
+
+.chatbot-avatar {
+  background: #D4AF37 !important;
+  color: #0A1120 !important;
+  border: 1px solid #F8FAFC !important;
+}
+
+.chatbot-messages {
+  background: #0A1120 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.bot-msg .chat-bubble {
+  background: #16223A !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #F8FAFC !important;
+}
+
+.user-msg .chat-bubble {
+  background: #D4AF37 !important;
+  background-image: none !important;
+  border: 1px solid #D4AF37 !important;
+  color: #0A1120 !important;
+  font-weight: 600 !important;
+}
+
+.chat-sub-hint {
+  color: #D4AF37 !important;
+}
+
+.souvenir-total-bar {
+  background: #16223A !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  color: #CBD5E1 !important;
+}
+
+.souvenir-receipt {
+  background: #16223A !important;
+  border: 1px solid #D4AF37 !important;
+  color: #F8FAFC !important;
+}
+
+/* 7. Bottom Voyager Timeline Clean Styling */
+.kappad-voyager-bottom-bar {
+  background: rgba(10, 17, 32, 0.97) !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
+}
+
+.voyager-wave-line {
+  background: rgba(212, 175, 55, 0.45) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.voyager-tooltip {
+  background: #111A2E !important;
+  border: 1px solid #D4AF37 !important;
+  color: #D4AF37 !important;
+}
+
+.v-milestone {
+  color: #94A3B8 !important;
+}
+
+.v-milestone:hover,
+.v-milestone.active {
+  color: #D4AF37 !important;
+  background: rgba(212, 175, 55, 0.12) !important;
+  text-shadow: none !important;
+}
+
+/* Sea Canvas clean dark solid gradient override */
+.sea-canvas {
+  background: #0A1120 !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25) !important;
+}
+
+.maritime-meta-row {
+  background: #111A2E !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Clean form inputs */
+.souvenir-form select,
+.souvenir-form input,
+.wish-form input,
+.wish-form textarea,
+.chatbot-input-bar input {
+  background: #0A1120 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #F8FAFC !important;
+}
+
+.souvenir-form select:focus,
+.souvenir-form input:focus,
+.wish-form input:focus,
+.wish-form textarea:focus,
+.chatbot-input-bar input:focus {
+  border-color: #D4AF37 !important;
 }
