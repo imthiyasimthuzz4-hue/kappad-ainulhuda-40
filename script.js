@@ -720,13 +720,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let visibleList;
     if (selectedBatch === 'all') {
-      // Show 3 representative cards per batch in ALL view for fast mobile loading
+      // Show all uploaded photos across batches + 1 preview slot per empty batch
       visibleList = [];
       batchConfig.forEach(b => {
-        visibleList.push(...hasaniScholars.filter(s => s.batchId === b.id).slice(0, 3));
+        const items = hasaniScholars.filter(s => s.batchId === b.id);
+        if (b.uploadedCount > 0) {
+          visibleList.push(...items);
+        } else {
+          visibleList.push(...items.slice(0, 1));
+        }
       });
       if (batchCountText) {
-        batchCountText.textContent = `Previewing all ${batchConfig.length} Batches (${hasaniScholars.length} Scholars Total) — Select any batch above to view all scholars`;
+        batchCountText.textContent = `Showing Uploaded Scholars across ${batchConfig.length} Batches (${hasaniScholars.length} Total Slots) — Select any batch above to explore`;
       }
     } else {
       visibleList = hasaniScholars.filter(s => s.batchId === selectedBatch);
@@ -740,22 +745,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const fragment = document.createDocumentFragment();
     visibleList.forEach(scholar => {
       const card = document.createElement('div');
-      card.className = 'graduate-card';
+      card.className = `graduate-card ${scholar.photo ? 'has-photo' : 'is-placeholder'}`;
       card.innerHTML = `
         <div class="grad-photo-frame">
+          <span class="grad-batch-pill">${escapeHTML(scholar.batchLabel)}</span>
           ${scholar.photo
             ? `<img src="${scholar.photo}" alt="${escapeHTML(scholar.name)}" loading="lazy">`
-            : `<svg viewBox="0 0 64 64" class="grad-avatar-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                 <circle cx="32" cy="22" r="11"/>
+            : `<svg viewBox="0 0 64 64" class="grad-avatar-svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                 <circle cx="32" cy="24" r="11"/>
                  <path d="M 14 54 C 14 40, 50 40, 50 54"/>
-                 <path d="M 20 14 L 32 8 L 44 14 L 32 20 Z" stroke="#D4AF37" fill="rgba(212,175,55,0.15)"/>
+                 <path d="M 20 15 L 32 9 L 44 15 L 32 21 Z" stroke="#EED074" fill="rgba(238,208,116,0.12)"/>
                </svg>
-               <span class="grad-photo-tag">Photo Ready</span>`
+               <span class="grad-photo-tag">Photo Updating</span>`
           }
         </div>
-        <span class="grad-batch-pill">${escapeHTML(scholar.batchLabel)} • SANAD 2026</span>
-        <div class="grad-name">${escapeHTML(scholar.name)}</div>
-        <div class="grad-meta">Jamia Ainul Huda • ${escapeHTML(scholar.batchLabel)}</div>
+        <div class="grad-card-body">
+          <div class="grad-name">${escapeHTML(scholar.name)}</div>
+          <div class="grad-meta">Hasani Scholar • Jamia Ainul Huda</div>
+        </div>
       `;
       fragment.appendChild(card);
     });
