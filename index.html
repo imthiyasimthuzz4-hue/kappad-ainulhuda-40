@@ -1092,16 +1092,8 @@
           Celebrating over 100 graduating Hasani scholars across six distinguished academic batches receiving the sacred Hasani Sanad during the 40th Anniversary Convocation.
         </p>
 
-        <!-- Batch Filter Tabs (Batches 1-6) -->
-        <div class="batch-filter-tabs" id="batchFilterTabs">
-          <button type="button" class="batch-tab active" data-batch="all">ALL BATCHES (100+)</button>
-          <button type="button" class="batch-tab" data-batch="batch1">BATCH 01</button>
-          <button type="button" class="batch-tab" data-batch="batch2">BATCH 02</button>
-          <button type="button" class="batch-tab" data-batch="batch3">BATCH 03</button>
-          <button type="button" class="batch-tab" data-batch="batch4">BATCH 04</button>
-          <button type="button" class="batch-tab" data-batch="batch5">BATCH 05</button>
-          <button type="button" class="batch-tab" data-batch="batch6">BATCH 06</button>
-        </div>
+        <!-- Dynamic Batch Filter Tabs (Populated from graduates-data.js / assets/graduates folders) -->
+        <div class="batch-filter-tabs" id="batchFilterTabs"></div>
 
         <!-- Batch Status Info Strip -->
         <div class="batch-status-bar" id="batchStatusBar">
@@ -1509,6 +1501,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=12"></script>
+  <script src="graduates-data.js?v=14"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

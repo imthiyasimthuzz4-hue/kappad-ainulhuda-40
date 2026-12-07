@@ -631,37 +631,88 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
-     11. Hasani Sanad Graduates Gallery (102 Scholars across 6 Batches)
+     11. Hasani Sanad Graduates Gallery (Dynamic Folder-Driven Batches)
      ========================================================================== */
   const graduatesGrid = document.getElementById('graduatesGrid');
-  const batchTabs = document.querySelectorAll('.batch-tab');
+  const batchFilterTabsContainer = document.getElementById('batchFilterTabs');
   const batchCountText = document.getElementById('batchCountText');
 
-  // Build 6 structured batches totaling 102 scholar slots (ready for user's photos & names)
-  const batchConfig = [
-    { id: 'batch1', label: 'BATCH 01', count: 17, range: 'Scholars #001 – #017' },
-    { id: 'batch2', label: 'BATCH 02', count: 17, range: 'Scholars #018 – #034' },
-    { id: 'batch3', label: 'BATCH 03', count: 17, range: 'Scholars #035 – #051' },
-    { id: 'batch4', label: 'BATCH 04', count: 17, range: 'Scholars #052 – #068' },
-    { id: 'batch5', label: 'BATCH 05', count: 17, range: 'Scholars #069 – #085' },
-    { id: 'batch6', label: 'BATCH 06', count: 17, range: 'Scholars #086 – #102' }
-  ];
+  // Read batches dynamically from graduates-data.js (auto-synced from assets/graduates/ folders)
+  const rawBatches = Array.isArray(window.HASANI_BATCHES) && window.HASANI_BATCHES.length > 0
+    ? window.HASANI_BATCHES
+    : [
+        { id: 'batch_1', label: 'BATCH 01', scholars: [] },
+        { id: 'batch_2', label: 'BATCH 02', scholars: [] },
+        { id: 'batch_3', label: 'BATCH 03', scholars: [] },
+        { id: 'batch_4', label: 'BATCH 04', scholars: [] },
+        { id: 'batch_5', label: 'BATCH 05', scholars: [] },
+        { id: 'batch_6', label: 'BATCH 06', scholars: [] }
+      ];
 
+  const batchConfig = [];
   const hasaniScholars = [];
   let serialCounter = 1;
-  batchConfig.forEach(b => {
-    for (let i = 1; i <= b.count; i++) {
-      hasaniScholars.push({
-        serial: String(serialCounter).padStart(3, '0'),
-        batchId: b.id,
-        batchLabel: b.label,
-        slotInBatch: i,
-        name: `Hasani Scholar #${String(serialCounter).padStart(3, '0')}`,
-        photo: '' // Ready to attach scholar portrait photo path
+
+  rawBatches.forEach(b => {
+    const uploaded = Array.isArray(b.scholars) ? b.scholars : [];
+    const displayCount = uploaded.length > 0 ? uploaded.length : 17; // Show uploaded photos, or 17 ready slots if folder is empty
+    const startSerial = serialCounter;
+
+    if (uploaded.length > 0) {
+      uploaded.forEach((item, idx) => {
+        hasaniScholars.push({
+          serial: String(serialCounter).padStart(3, '0'),
+          batchId: b.id,
+          batchLabel: b.label,
+          slotInBatch: idx + 1,
+          name: item.name || `Hasani Scholar #${String(serialCounter).padStart(3, '0')}`,
+          photo: item.photo || ''
+        });
+        serialCounter++;
       });
-      serialCounter++;
+    } else {
+      for (let i = 1; i <= displayCount; i++) {
+        hasaniScholars.push({
+          serial: String(serialCounter).padStart(3, '0'),
+          batchId: b.id,
+          batchLabel: b.label,
+          slotInBatch: i,
+          name: `Hasani Scholar #${String(serialCounter).padStart(3, '0')}`,
+          photo: ''
+        });
+        serialCounter++;
+      }
     }
+
+    batchConfig.push({
+      id: b.id,
+      label: b.label,
+      count: displayCount,
+      uploadedCount: uploaded.length,
+      range: `Scholars #${String(startSerial).padStart(3, '0')} – #${String(serialCounter - 1).padStart(3, '0')}`
+    });
   });
+
+  // Dynamically generate Batch Tabs matching folders in assets/graduates/
+  if (batchFilterTabsContainer) {
+    batchFilterTabsContainer.innerHTML = '';
+    const totalCount = hasaniScholars.length;
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'batch-tab active';
+    allBtn.setAttribute('data-batch', 'all');
+    allBtn.textContent = `ALL BATCHES (${totalCount})`;
+    batchFilterTabsContainer.appendChild(allBtn);
+
+    batchConfig.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'batch-tab';
+      btn.setAttribute('data-batch', b.id);
+      btn.textContent = b.uploadedCount > 0 ? `${b.label} (${b.uploadedCount})` : b.label;
+      batchFilterTabsContainer.appendChild(btn);
+    });
+  }
 
   function renderGraduates(selectedBatch) {
     if (!graduatesGrid) return;
@@ -669,19 +720,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let visibleList;
     if (selectedBatch === 'all') {
-      // Show 18 representative preview cards (3 per batch) so page stays fast, while individual batches show all 17
+      // Show 3 representative cards per batch in ALL view for fast mobile loading
       visibleList = [];
       batchConfig.forEach(b => {
         visibleList.push(...hasaniScholars.filter(s => s.batchId === b.id).slice(0, 3));
       });
       if (batchCountText) {
-        batchCountText.textContent = 'Previewing all 6 Batches (102 Scholars Total) — Select any Batch 01–06 above to view full batch list';
+        batchCountText.textContent = `Previewing all ${batchConfig.length} Batches (${hasaniScholars.length} Scholars Total) — Select any batch above to view all scholars`;
       }
     } else {
       visibleList = hasaniScholars.filter(s => s.batchId === selectedBatch);
       const activeCfg = batchConfig.find(b => b.id === selectedBatch);
       if (batchCountText && activeCfg) {
-        batchCountText.textContent = `${activeCfg.label}: ${activeCfg.count} Hasani Sanad Scholars (${activeCfg.range} • Photos Updating)`;
+        const statusNote = activeCfg.uploadedCount > 0 ? `${activeCfg.uploadedCount} Photos Loaded` : 'Photos Updating';
+        batchCountText.textContent = `${activeCfg.label}: ${activeCfg.count} Hasani Sanad Scholars (${activeCfg.range} • ${statusNote})`;
       }
     }
 
@@ -692,18 +744,18 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="grad-photo-frame">
           ${scholar.photo
-            ? `<img src="${scholar.photo}" alt="${scholar.name}" loading="lazy">`
+            ? `<img src="${scholar.photo}" alt="${escapeHTML(scholar.name)}" loading="lazy">`
             : `<svg viewBox="0 0 64 64" class="grad-avatar-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                  <circle cx="32" cy="22" r="11"/>
                  <path d="M 14 54 C 14 40, 50 40, 50 54"/>
-                 <path d="M 20 14 L 32 8 L 44 14 L 32 20 Z" stroke="#f59e0b" fill="rgba(245,158,11,0.18)"/>
+                 <path d="M 20 14 L 32 8 L 44 14 L 32 20 Z" stroke="#D4AF37" fill="rgba(212,175,55,0.15)"/>
                </svg>
                <span class="grad-photo-tag">Photo Ready</span>`
           }
         </div>
-        <span class="grad-batch-pill">${scholar.batchLabel} • SANAD 2026</span>
-        <div class="grad-name">${scholar.name}</div>
-        <div class="grad-meta">Jamia Ainul Huda • Batch ${scholar.batchLabel.replace('BATCH ', '')}</div>
+        <span class="grad-batch-pill">${escapeHTML(scholar.batchLabel)} • SANAD 2026</span>
+        <div class="grad-name">${escapeHTML(scholar.name)}</div>
+        <div class="grad-meta">Jamia Ainul Huda • ${escapeHTML(scholar.batchLabel)}</div>
       `;
       fragment.appendChild(card);
     });
@@ -712,13 +764,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   renderGraduates('all');
 
-  batchTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      batchTabs.forEach(t => t.classList.remove('active'));
+  if (batchFilterTabsContainer) {
+    batchFilterTabsContainer.addEventListener('click', (e) => {
+      const tab = e.target.closest('.batch-tab');
+      if (!tab) return;
+      batchFilterTabsContainer.querySelectorAll('.batch-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       renderGraduates(tab.getAttribute('data-batch'));
     });
-  });
+  }
 
   /* ==========================================================================
      12. 40th Anniversary Souvenir Pre-Booking (~₹400)
