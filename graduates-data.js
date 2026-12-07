@@ -3,38 +3,67 @@
 window.HASANI_BATCHES = [
   {
     "id": "batch_1",
-    "folder": "batch1",
-    "label": "BATCH 01",
-    "scholars": []
+    "folder": "batch 13",
+    "label": "BATCH 13",
+    "scholars": [
+      {
+        "name": "Marzooque",
+        "photo": "assets/graduates/batch%2013/Marzooque.jpeg",
+        "localPath": "assets/graduates/batch 13/Marzooque.jpeg"
+      }
+    ]
   },
   {
     "id": "batch_2",
-    "folder": "batch2",
-    "label": "BATCH 02",
-    "scholars": []
+    "folder": "batch 14",
+    "label": "BATCH 14",
+    "scholars": [
+      {
+        "name": "Shafeeque",
+        "photo": "assets/graduates/batch%2014/Shafeeque.jpeg",
+        "localPath": "assets/graduates/batch 14/Shafeeque.jpeg"
+      }
+    ]
   },
   {
     "id": "batch_3",
-    "folder": "batch3",
-    "label": "BATCH 03",
-    "scholars": []
+    "folder": "batch 15",
+    "label": "BATCH 15",
+    "scholars": [
+      {
+        "name": "Muzammil",
+        "photo": "assets/graduates/batch%2015/Muzammil.jpeg",
+        "localPath": "assets/graduates/batch 15/Muzammil.jpeg"
+      }
+    ]
   },
   {
     "id": "batch_4",
-    "folder": "batch4",
-    "label": "BATCH 04",
-    "scholars": []
+    "folder": "batch 16",
+    "label": "BATCH 16",
+    "scholars": [
+      {
+        "name": "Anas Bin Samad",
+        "photo": "assets/graduates/batch%2016/Anas%20Bin%20Samad.jpeg",
+        "localPath": "assets/graduates/batch 16/Anas Bin Samad.jpeg"
+      },
+      {
+        "name": "Suhail N",
+        "photo": "assets/graduates/batch%2016/Suhail%20N.jpeg",
+        "localPath": "assets/graduates/batch 16/Suhail N.jpeg"
+      }
+    ]
   },
   {
     "id": "batch_5",
-    "folder": "batch5",
-    "label": "BATCH 05",
+    "folder": "batch 17",
+    "label": "BATCH 17",
     "scholars": []
   },
   {
     "id": "batch_6",
-    "folder": "batch6",
-    "label": "BATCH 06",
+    "folder": "batch 18",
+    "label": "BATCH 18",
     "scholars": []
   }
 ];
