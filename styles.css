@@ -5893,7 +5893,8 @@ body,
 
 #graduates .grad-photo-frame {
   width: 100% !important;
-  height: 245px !important;
+  height: auto !important;
+  aspect-ratio: 3 / 4 !important;
   border: none !important;
   border-bottom: 2px solid rgba(238, 208, 116, 0.45) !important;
   border-radius: 0 !important;
@@ -5911,7 +5912,7 @@ body,
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: top center !important;
+  object-position: 50% 18% !important;
   filter: contrast(1.04) saturate(1.05);
   transition: transform 0.4s ease;
 }
@@ -5959,7 +5960,8 @@ body,
 
 @media (max-width: 640px) {
   #graduates .grad-photo-frame {
-    height: 185px !important;
+    height: auto !important;
+    aspect-ratio: 3 / 4 !important;
   }
 
   #graduates .grad-card-body {
