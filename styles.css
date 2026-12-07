@@ -4,30 +4,29 @@
    ========================================================================== */
 
 :root {
-  /* Strict 3-Color Executive Dark Theme: Obsidian Navy + Crisp White + Matte Gold */
+  /* Strict 3-Color Executive Theme: Deep Navy + Pure White + Soft Champagne Light Gold */
   --navy-darkest: #0A1120;
-  --navy-bg: #0E172A;
-  --navy-card: #121D33;
-  --navy-card-border: rgba(212, 175, 55, 0.25);
+  --navy-bg: #0D1628;
+  --navy-card: #FFFFFF;
+  --navy-card-border: #E2E8F0;
   --poster-navy: #0A1120;
   
-  /* Neutralize loud crimson/magenta into refined dark slate & gold */
-  --crimson-main: #D4AF37;
-  --crimson-dark: #B5922B;
-  --crimson-light: #E2C04D;
+  --crimson-main: #EED074;
+  --crimson-dark: #D9BA5A;
+  --crimson-light: #F3DC92;
   
-  --gold-main: #D4AF37;
-  --gold-bright: #E2C04D;
-  --gold-glow: rgba(212, 175, 55, 0.2);
+  --gold-main: #EED074;
+  --gold-bright: #F3DC92;
+  --gold-glow: rgba(238, 208, 116, 0.25);
 
-  --vintage-amber: #D4AF37;
-  --vintage-gold: #D4AF37;
-  --vintage-cream: #F8FAFC;
-  --vintage-parchment: #CBD5E1;
-  --vintage-card-bg: #121D33;
+  --vintage-amber: #EED074;
+  --vintage-gold: #EED074;
+  --vintage-cream: #FFFFFF;
+  --vintage-parchment: #E2E8F0;
+  --vintage-card-bg: #FFFFFF;
 
-  --text-white: #F8FAFC;
-  --text-light: #E2E8F0;
+  --text-white: #FFFFFF;
+  --text-light: #F1F5F9;
   --text-muted: #94A3B8;
   --text-dark: #0A1120;
 
@@ -5259,8 +5258,8 @@ section {
 }
 
 /* ==========================================================================
-   MINIMALIST 3-COLOR EXECUTIVE DARK THEME (NO GRADIENTS / OFFICIAL FONTS)
-   Palette: #0A1120 (Deep Obsidian) | #111A2E (Slate Surface) | #D4AF37 (Gold) | #F8FAFC (White)
+   MINIMALIST 3-COLOR EXECUTIVE THEME (PURE WHITE CARDS ON DEEP NAVY CANVAS)
+   Palette: #0A1120 (Deep Navy) | #FFFFFF (Pure White Cards) | #EED074 (Soft Light Gold)
    Typography: Montserrat (English) & Noto Sans Malayalam (Malayalam)
    ========================================================================== */
 
@@ -5288,7 +5287,7 @@ textarea {
   font-family: var(--font-malayalam) !important;
 }
 
-/* 1. Pure Flat Dark Canvas (Zero Multi-Color Gradients) */
+/* 1. Clean Flat Deep Navy Page Canvas (Zero Multi-Color Gradients) */
 html,
 body,
 .preloader,
@@ -5311,7 +5310,6 @@ body,
   background-image: none !important;
 }
 
-/* Subtle alternating section contrast using solid dark navy only */
 .coastal-section,
 .graduates-section,
 .schedule-section,
@@ -5321,20 +5319,18 @@ body,
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Soften atmospheric blobs/sunbeams so backdrop remains minimal & refined */
 .coastal-ambient-sun,
 .ambient-sunbeam-rays,
 .ambient-palm-silhouette,
 .coastal-sun,
 .vintage-film-grain {
-  opacity: 0.25 !important;
+  opacity: 0.22 !important;
 }
 
-/* 2. Flat Solid Cards with Clean Single 1px Borders (No Multi-Color Mixing) */
+/* 2. Pure White Contrast Cards (#FFFFFF) with Deep Navy Text (#0A1120) */
 .countdown-card,
 .kappad-hist-card,
 .highlight-hist-card,
-.maritime-panorama-card,
 .timeline-card,
 .inst-card,
 .highlight-inst,
@@ -5351,26 +5347,24 @@ body,
 .comment-board-panel,
 .event-chatbot-panel,
 .wish-form,
-.wish-bubble,
 .c-stat-box,
-.stat-counter-item,
-.timer-box {
-  background: #111A2E !important;
+.stat-counter-item {
+  background: #FFFFFF !important;
   background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  color: #0A1120 !important;
 }
 
+/* Subtle Soft Light Gold left/top accent for featured cards */
 .highlight-hist-card,
 .highlight-inst,
 .highlight-session,
 .highlight-fare-card,
-.timer-box.highlight-box,
-.c-stat-box.highlight-box,
-.event-chatbot-panel,
 .souvenir-showcase-card,
-.souvenir-booking-card {
-  border-color: rgba(212, 175, 55, 0.38) !important;
+.souvenir-booking-card,
+.event-chatbot-panel {
+  border: 2px solid #EED074 !important;
 }
 
 .kappad-hist-card:hover,
@@ -5379,39 +5373,245 @@ body,
 .graduate-card:hover,
 .reach-card:hover,
 .conf-feat-card:hover {
-  background: #16223A !important;
-  border-color: #D4AF37 !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+  background: #F8FAFC !important;
+  border-color: #EED074 !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* White Card Inner Elements -> Crisp Deep Navy (#0A1120) & Slate (#334155) */
+.countdown-header h3,
+.kappad-hist-card h4,
+.timeline-card h3,
+.inst-name,
+.campus-photo-meta h3,
+.conf-feat-card h3,
+.session-body h4,
+.reach-card h4,
+.addr-details h4,
+.addr-details strong,
+.grad-name,
+.booking-head h3,
+.panel-header-strip h3,
+.chatbot-header h3,
+.fare-num,
+.c-stat-num,
+.stat-number,
+.session-time,
+.inst-stats-row strong {
+  color: #0A1120 !important;
+  text-shadow: none !important;
+}
+
+.hist-ml,
+.timeline-ml,
+.inst-ml-sub,
+.campus-sub-ml,
+.booking-head p,
+.panel-header-strip small {
+  color: #1E3A6E !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+
+.countdown-header p,
+.kappad-hist-card p,
+.timeline-card p,
+.inst-desc,
+.inst-est,
+.inst-stats-row,
+.campus-photo-meta .meta-desc,
+.conf-feat-card p,
+.session-body p,
+.reach-card p,
+.fare-sub,
+.addr-details p,
+.grad-meta,
+.souvenir-highlights li,
+.c-stat-lbl,
+.stat-label,
+.wish-bubble p,
+.wish-bubble-head span {
+  color: #334155 !important;
+}
+
+.inst-stats-row,
+.panel-header-strip,
+.chatbot-header {
+  border-color: #E2E8F0 !important;
+}
+
+.inst-num-badge {
+  color: rgba(10, 17, 32, 0.14) !important;
+}
+
+/* Timer Boxes inside White Countdown Card */
+.timer-box {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+.timer-number,
+.timer-sep {
+  color: #0A1120 !important;
+}
+
+.timer-label {
+  color: #475569 !important;
+}
+
+.timer-box.highlight-box,
+.c-stat-box.highlight-box {
+  background: #0A1120 !important;
+  border-color: #EED074 !important;
+}
+
+.timer-box.highlight-box .timer-number,
+.c-stat-box.highlight-box .c-stat-num {
+  color: #EED074 !important;
+}
+
+.timer-box.highlight-box .timer-label,
+.c-stat-box.highlight-box .c-stat-lbl {
+  color: #FFFFFF !important;
+}
+
+/* Badges inside White Cards (Navy Pill + Soft Light Gold Text) */
+.hist-year-badge,
+.highlight-yr,
+.timeline-year,
+.timeline-phase-tag,
+.inst-cat-badge,
+.grad-batch-pill,
+.reach-fare-tag {
+  background: #0A1120 !important;
+  background-image: none !important;
+  color: #EED074 !important;
+  border: 1px solid #EED074 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.timeline-phase-tag {
+  background: #F1F5F9 !important;
+  color: #0A1120 !important;
+  border-color: #CBD5E1 !important;
+}
+
+/* Maritime Panorama Card */
+.maritime-panorama-card {
+  background: #0A1120 !important;
+  border: 1px solid rgba(238, 208, 116, 0.35) !important;
+}
+
+.sea-canvas {
+  background: #0A1120 !important;
+  border-bottom: 1px solid rgba(238, 208, 116, 0.25) !important;
+}
+
+.maritime-meta-row {
+  background: #FFFFFF !important;
+  color: #0A1120 !important;
+}
+
+.maritime-meta-row strong,
+.maritime-meta-row h4 {
+  color: #0A1120 !important;
+}
+
+.maritime-meta-row p,
+.maritime-meta-row span {
+  color: #334155 !important;
 }
 
 /* Clean Official Poster Plaque */
 .official-poster-wrapper {
   background: #FFFFFF !important;
-  border: 2px solid #D4AF37 !important;
+  border: 2px solid #EED074 !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6) !important;
 }
 
 .vintage-stamp-badge {
   background: #0A1120 !important;
-  border: 1.5px solid #D4AF37 !important;
-  color: #D4AF37 !important;
+  border: 1.5px solid #EED074 !important;
+  color: #EED074 !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
 }
 
 .stamp-top,
 .stamp-bottom {
-  color: #E2E8F0 !important;
+  color: #F8FAFC !important;
 }
 
-/* 3. Flat Solid Buttons (No Gradients Anywhere) */
+/* 3. Section Headings on Dark Canvas (#FFFFFF Titles + Soft Light Gold #EED074 Malayalam) */
+.section-title,
+.footer-title {
+  color: #FFFFFF !important;
+  text-shadow: none !important;
+}
+
+.coastal-ml-sub,
+.campus-ml-title,
+.track-meta,
+.footer-sub {
+  color: #EED074 !important;
+  text-shadow: none !important;
+}
+
+.section-desc,
+.footer-addr {
+  color: #CBD5E1 !important;
+}
+
+/* Dark Canvas Pills, Section Badges & Filter Tabs */
+.section-badge,
+.coastal-badge,
+.hero-top-badge,
+.kappad-historic-lead-pill,
+.schedule-update-pill,
+.batch-status-bar,
+.batch-status-badge {
+  background: #131E36 !important;
+  background-image: none !important;
+  color: #EED074 !important;
+  border: 1px solid rgba(238, 208, 116, 0.45) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.inst-tab,
+.batch-tab,
+.tab-btn {
+  background: #131E36 !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.inst-tab.active,
+.batch-tab.active,
+.tab-btn.active {
+  background: #EED074 !important;
+  background-image: none !important;
+  color: #0A1120 !important;
+  border-color: #EED074 !important;
+  box-shadow: none !important;
+}
+
+.tab-btn.active .tab-day,
+.tab-btn.active .tab-date {
+  color: #0A1120 !important;
+}
+
+/* 4. Flat Solid Buttons (Soft Light Gold #EED074 + Solid Navy Slate) */
 .enter-experience-btn,
 .btn-gold,
 .souvenir-submit-btn,
 .chatbot-send-btn {
-  background: #D4AF37 !important;
+  background: #EED074 !important;
   background-image: none !important;
   color: #0A1120 !important;
-  border: 1px solid #D4AF37 !important;
+  border: 1px solid #EED074 !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
   font-weight: 700 !important;
   animation: none !important;
@@ -5421,8 +5621,8 @@ body,
 .btn-gold:hover,
 .souvenir-submit-btn:hover,
 .chatbot-send-btn:hover {
-  background: #E2C04D !important;
-  border-color: #E2C04D !important;
+  background: #F4DE93 !important;
+  border-color: #F4DE93 !important;
   color: #0A1120 !important;
 }
 
@@ -5430,26 +5630,37 @@ body,
 .btn-outline,
 .cinematic-btn,
 .audio-btn {
-  background: #16223A !important;
+  background: #131E36 !important;
   background-image: none !important;
-  color: #F8FAFC !important;
-  border: 1px solid rgba(212, 175, 55, 0.55) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #EED074 !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
 }
 
-.btn-crimson:hover,
+/* Ensure .btn-crimson inside white card pops cleanly */
+.comment-board-panel .btn-crimson {
+  background: #0A1120 !important;
+  color: #EED074 !important;
+  border: 1px solid #0A1120 !important;
+}
+
+.comment-board-panel .btn-crimson:hover {
+  background: #1B2945 !important;
+  color: #FFFFFF !important;
+}
+
 .btn-outline:hover,
 .cinematic-btn:hover,
 .audio-btn:hover {
-  background: #1E2D4A !important;
-  border-color: #D4AF37 !important;
-  color: #D4AF37 !important;
+  background: #1C2B4B !important;
+  border-color: #F4DE93 !important;
+  color: #EED074 !important;
 }
 
 .brand-logo-badge,
 .preloader-bar,
 .timeline-line {
-  background: #D4AF37 !important;
+  background: #EED074 !important;
   background-image: none !important;
 }
 
@@ -5461,139 +5672,45 @@ body,
 .drawer-panel,
 .audio-player-pill {
   background: rgba(10, 17, 32, 0.96) !important;
-  border-color: rgba(212, 175, 55, 0.3) !important;
-}
-
-/* 4. Consistent Single-Color Badges, Pills & Tabs */
-.section-badge,
-.coastal-badge,
-.hero-top-badge,
-.kappad-historic-lead-pill,
-.hist-year-badge,
-.highlight-yr,
-.timeline-year,
-.timeline-phase-tag,
-.inst-cat-badge,
-.grad-batch-pill,
-.reach-fare-tag,
-.batch-status-badge,
-.schedule-update-pill,
-.batch-status-bar,
-.chatbot-badge,
-.chat-chip {
-  background: #16223A !important;
-  background-image: none !important;
-  color: #D4AF37 !important;
-  border: 1px solid rgba(212, 175, 55, 0.38) !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
-
-.inst-tab,
-.batch-tab,
-.tab-btn {
-  background: #111A2E !important;
-  background-image: none !important;
-  color: #CBD5E1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-}
-
-.inst-tab.active,
-.batch-tab.active,
-.tab-btn.active {
-  background: #D4AF37 !important;
-  background-image: none !important;
-  color: #0A1120 !important;
-  border-color: #D4AF37 !important;
-  box-shadow: none !important;
-}
-
-.tab-btn.active .tab-day,
-.tab-btn.active .tab-date {
-  color: #0A1120 !important;
-}
-
-/* 5. Typography Color Hierarchy (Only White, Muted Slate, and Gold) */
-.section-title,
-.campus-photo-meta h3,
-.inst-name,
-.timeline-card h3,
-.kappad-hist-card h4,
-.conf-feat-card h3,
-.reach-card h4,
-.grad-name,
-.booking-head h3,
-.panel-header-strip h3,
-.chatbot-header h3,
-.footer-title {
-  color: #F8FAFC !important;
-  text-shadow: none !important;
-}
-
-.coastal-ml-sub,
-.campus-ml-title,
-.hist-ml,
-.inst-ml-sub,
-.timeline-ml,
-.booking-head p,
-.panel-header-strip small,
-.timer-number,
-.fare-num,
-.c-stat-num,
-.stat-number,
-.souvenir-total-bar strong,
-.book-ml-title,
-.track-meta {
-  color: #D4AF37 !important;
-  text-shadow: none !important;
-}
-
-.section-desc,
-.kappad-hist-card p,
-.inst-desc,
-.timeline-card p,
-.conf-feat-card p,
-.reach-card p,
-.session-body p,
-.meta-desc,
-.grad-meta,
-.souvenir-highlights li,
-.footer-addr {
-  color: #CBD5E1 !important;
+  border-color: rgba(238, 208, 116, 0.35) !important;
 }
 
 .badge-dot,
 .cin-pulse-dot,
 .chatbot-online-status i {
-  background: #D4AF37 !important;
+  background: #EED074 !important;
   box-shadow: none !important;
 }
 
-.chatbot-online-status {
-  color: #CBD5E1 !important;
-}
-
-/* 6. Souvenir Mockup & Chat Board Clean 3-Color Styling */
+/* 5. Souvenir Mockup & Graduates Frame inside White Cards */
 .souvenir-price-ribbon {
-  background: #D4AF37 !important;
+  background: #0A1120 !important;
   background-image: none !important;
-  border: 1px solid #F8FAFC !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  border: 1.5px solid #EED074 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3) !important;
 }
 
-.souvenir-price-ribbon .price-lbl,
+.souvenir-price-ribbon .price-lbl {
+  color: #F8FAFC !important;
+}
+
 .souvenir-price-ribbon .price-val {
-  color: #0A1120 !important;
+  color: #EED074 !important;
 }
 
 .book-spine {
   background: #0A1120 !important;
-  border-right: 2px solid #D4AF37 !important;
+  border-right: 2px solid #EED074 !important;
 }
 
 .book-cover {
   background: #111A2E !important;
-  border: 2px solid #D4AF37 !important;
+  border: 2px solid #EED074 !important;
+}
+
+.book-ml-title,
+.book-ornament-top {
+  color: #EED074 !important;
 }
 
 .book-sub {
@@ -5602,78 +5719,144 @@ body,
 
 .book-emblem-circle {
   background: #0A1120 !important;
-  border: 2px solid #D4AF37 !important;
-  color: #D4AF37 !important;
+  border: 2px solid #EED074 !important;
+  color: #EED074 !important;
   box-shadow: none !important;
 }
 
 .grad-photo-frame {
   background: #0A1120 !important;
-  border: 1.5px dashed rgba(212, 175, 55, 0.5) !important;
+  border: 1.5px dashed #EED074 !important;
 }
 
 .grad-photo-tag {
-  color: #CBD5E1 !important;
-}
-
-.chatbot-avatar {
-  background: #D4AF37 !important;
-  color: #0A1120 !important;
-  border: 1px solid #F8FAFC !important;
-}
-
-.chatbot-messages {
-  background: #0A1120 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-}
-
-.bot-msg .chat-bubble {
-  background: #16223A !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #F8FAFC !important;
-}
-
-.user-msg .chat-bubble {
-  background: #D4AF37 !important;
-  background-image: none !important;
-  border: 1px solid #D4AF37 !important;
-  color: #0A1120 !important;
-  font-weight: 600 !important;
-}
-
-.chat-sub-hint {
-  color: #D4AF37 !important;
+  color: #EED074 !important;
 }
 
 .souvenir-total-bar {
-  background: #16223A !important;
-  border: 1px solid rgba(212, 175, 55, 0.4) !important;
-  color: #CBD5E1 !important;
+  background: #0A1120 !important;
+  border: 1px solid #EED074 !important;
+  color: #FFFFFF !important;
+}
+
+.souvenir-total-bar strong {
+  color: #EED074 !important;
 }
 
 .souvenir-receipt {
-  background: #16223A !important;
-  border: 1px solid #D4AF37 !important;
-  color: #F8FAFC !important;
+  background: #F1F5F9 !important;
+  border: 2px solid #0A1120 !important;
+  color: #0A1120 !important;
 }
 
-/* 7. Bottom Voyager Timeline Clean Styling */
+/* 6. Comment Box & Event Chatbot inside White Cards */
+.comment-board-panel label,
+.souvenir-booking-card label {
+  color: #0A1120 !important;
+  font-weight: 700 !important;
+}
+
+.souvenir-form select,
+.souvenir-form input,
+.wish-form input,
+.wish-form textarea,
+.chatbot-input-bar input {
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0A1120 !important;
+}
+
+.souvenir-form select:focus,
+.souvenir-form input:focus,
+.wish-form input:focus,
+.wish-form textarea:focus,
+.chatbot-input-bar input:focus {
+  border-color: #0A1120 !important;
+  background: #FFFFFF !important;
+}
+
+.wish-bubble {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+}
+
+.wish-bubble-head strong {
+  color: #0A1120 !important;
+}
+
+.chatbot-avatar {
+  background: #0A1120 !important;
+  color: #EED074 !important;
+  border: 1.5px solid #EED074 !important;
+}
+
+.chatbot-online-status {
+  color: #334155 !important;
+}
+
+.chatbot-badge {
+  background: #0A1120 !important;
+  color: #EED074 !important;
+  border: 1px solid #EED074 !important;
+}
+
+.chatbot-messages {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+.bot-msg .chat-bubble {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0A1120 !important;
+}
+
+.bot-msg .chat-sub-hint {
+  color: #1E3A6E !important;
+}
+
+.user-msg .chat-bubble {
+  background: #0A1120 !important;
+  background-image: none !important;
+  border: 1px solid #0A1120 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+.chat-time {
+  color: #64748B !important;
+}
+
+.chat-chip {
+  background: #F1F5F9 !important;
+  color: #0A1120 !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+.chat-chip:hover {
+  background: #0A1120 !important;
+  color: #EED074 !important;
+  border-color: #0A1120 !important;
+}
+
+/* 7. Bottom Voyager Timeline Clean Styling (Soft Light Gold) */
 .kappad-voyager-bottom-bar {
   background: rgba(10, 17, 32, 0.97) !important;
   background-image: none !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
+  border-top: 1px solid rgba(238, 208, 116, 0.3) !important;
 }
 
 .voyager-wave-line {
-  background: rgba(212, 175, 55, 0.45) !important;
+  background: rgba(238, 208, 116, 0.45) !important;
   background-image: none !important;
   box-shadow: none !important;
 }
 
 .voyager-tooltip {
   background: #111A2E !important;
-  border: 1px solid #D4AF37 !important;
-  color: #D4AF37 !important;
+  border: 1px solid #EED074 !important;
+  color: #EED074 !important;
 }
 
 .v-milestone {
@@ -5682,37 +5865,8 @@ body,
 
 .v-milestone:hover,
 .v-milestone.active {
-  color: #D4AF37 !important;
-  background: rgba(212, 175, 55, 0.12) !important;
+  color: #EED074 !important;
+  background: rgba(238, 208, 116, 0.14) !important;
   text-shadow: none !important;
 }
 
-/* Sea Canvas clean dark solid gradient override */
-.sea-canvas {
-  background: #0A1120 !important;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.25) !important;
-}
-
-.maritime-meta-row {
-  background: #111A2E !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Clean form inputs */
-.souvenir-form select,
-.souvenir-form input,
-.wish-form input,
-.wish-form textarea,
-.chatbot-input-bar input {
-  background: #0A1120 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #F8FAFC !important;
-}
-
-.souvenir-form select:focus,
-.souvenir-form input:focus,
-.wish-form input:focus,
-.wish-form textarea:focus,
-.chatbot-input-bar input:focus {
-  border-color: #D4AF37 !important;
-}
