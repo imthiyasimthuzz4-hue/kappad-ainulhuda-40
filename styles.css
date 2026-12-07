@@ -3999,9 +3999,11 @@ section {
   user-select: none;
 }
 
-.v-milestone:hover {
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+.v-milestone:hover,
+.v-milestone.active {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
 }
 
 /* ==========================================================================

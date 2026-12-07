@@ -507,17 +507,85 @@ document.addEventListener('DOMContentLoaded', () => {
   const voyagerShipAnchor = document.getElementById('voyagerShipAnchor');
   const voyagerStageText = document.getElementById('voyagerStageText');
   const voyagerMilestones = document.querySelectorAll('.v-milestone');
+  const voyagerOceanTrack = document.querySelector('.voyager-ocean-track');
+  const voyagerMilestonesRow = document.querySelector('.voyager-milestones');
+
+  const stageLabels = [
+    '1498 • കാപ്പാട് തീരം',
+    'സാമൂതിരി & നാവിക പ്രതിരോധം',
+    '1986 • ഐനുൽ ഹുദയുടെ ജനനം',
+    '12 അൽ ഹുദാ സ്ഥാപനങ്ങൾ',
+    'കാപ്പാട് മഹാ കാമ്പസ്',
+    '2026 • 40-ാം വാർഷിക സമ്മേളനം'
+  ];
 
   function updateVoyagerProgress() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll <= 0) return;
-    const progress = Math.min(1, Math.max(0, window.pageYOffset / maxScroll));
-    const percent = progress * 100;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollY = Math.max(0, window.pageYOffset);
+    const linearPercent = Math.min(100, Math.max(0, (scrollY / maxScroll) * 100));
+
+    let shipPos = Math.max(4, Math.min(96, linearPercent));
+    let activeIdx = 0;
+
+    // Synchronize boat position directly above each exact timeline milestone text
+    const milestonesVisible = voyagerMilestonesRow && voyagerMilestonesRow.offsetParent !== null && voyagerOceanTrack;
+
+    if (milestonesVisible && voyagerMilestones.length > 1) {
+      const trackRect = voyagerOceanTrack.getBoundingClientRect();
+      const trackW = Math.max(1, trackRect.width);
+      const stops = [];
+
+      voyagerMilestones.forEach((m, idx) => {
+        const href = m.getAttribute('href');
+        const el = href ? document.querySelector(href) : null;
+        let secY = idx === 0 ? 0 : (maxScroll * idx) / (voyagerMilestones.length - 1);
+        if (el && idx > 0) {
+          // Account for fixed header (~85px) so clicking or landing on section centers ship on milestone
+          secY = Math.max(0, Math.min(maxScroll, el.getBoundingClientRect().top + scrollY - 85));
+        }
+        const mRect = m.getBoundingClientRect();
+        const centerX = ((mRect.left - trackRect.left) + mRect.width / 2) / trackW * 100;
+        stops.push({
+          y: secY,
+          x: Math.max(2.5, Math.min(97.5, centerX))
+        });
+      });
+
+      // Ensure monotonically increasing y thresholds
+      for (let i = 1; i < stops.length; i++) {
+        if (stops[i].y <= stops[i - 1].y) {
+          stops[i].y = stops[i - 1].y + 50;
+        }
+      }
+
+      if (scrollY <= stops[0].y) {
+        shipPos = stops[0].x;
+        activeIdx = 0;
+      } else if (scrollY >= stops[stops.length - 1].y) {
+        shipPos = stops[stops.length - 1].x;
+        activeIdx = stops.length - 1;
+      } else {
+        for (let i = 0; i < stops.length - 1; i++) {
+          const cur = stops[i];
+          const nxt = stops[i + 1];
+          if (scrollY >= cur.y && scrollY <= nxt.y) {
+            const segT = (scrollY - cur.y) / Math.max(1, nxt.y - cur.y);
+            shipPos = cur.x + segT * (nxt.x - cur.x);
+            activeIdx = segT >= 0.65 ? i + 1 : i;
+            break;
+          }
+        }
+      }
+    } else {
+      activeIdx = Math.min(stageLabels.length - 1, Math.floor((linearPercent / 100) * stageLabels.length));
+    }
+
+    voyagerMilestones.forEach((m, idx) => {
+      m.classList.toggle('active', idx === activeIdx);
+    });
 
     if (voyagerShipAnchor) {
-      // Bound the ship between 3% and 95% of the width
-      const shipPos = Math.max(3, Math.min(95, percent));
-      voyagerShipAnchor.style.left = shipPos + '%';
+      voyagerShipAnchor.style.left = shipPos.toFixed(2) + '%';
 
       const voyagerTooltip = document.getElementById('voyagerTooltip');
       if (voyagerTooltip) {
@@ -538,34 +606,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (voyagerStageText) {
-      if (percent < 12) {
-        voyagerStageText.textContent = '1498 • കാപ്പാട് തീരം';
-      } else if (percent < 30) {
-        voyagerStageText.textContent = 'സാമൂതിരി & നാവിക പ്രതിരോധം';
-      } else if (percent < 48) {
-        voyagerStageText.textContent = '1986 • ഐനുൽ ഹുദയുടെ ജനനം';
-      } else if (percent < 68) {
-        voyagerStageText.textContent = '12 അൽ ഹുദാ സ്ഥാപനങ്ങൾ';
-      } else if (percent < 85) {
-        voyagerStageText.textContent = 'കാപ്പാട് മഹാ കാമ്പസ്';
-      } else {
-        voyagerStageText.textContent = '2026 • 40-ാം വാർഷിക സമ്മേളനം';
-      }
+      voyagerStageText.textContent = stageLabels[activeIdx] || stageLabels[0];
     }
   }
 
   window.addEventListener('scroll', updateVoyagerProgress, { passive: true });
+  window.addEventListener('resize', updateVoyagerProgress, { passive: true });
   // Initial position check
-  setTimeout(updateVoyagerProgress, 100);
+  setTimeout(updateVoyagerProgress, 120);
 
-  // Smooth scroll for voyager milestones
-  voyagerMilestones.forEach(m => {
+  // Smooth scroll for voyager milestones with exact header offset
+  voyagerMilestones.forEach((m, idx) => {
     m.addEventListener('click', (e) => {
       const targetId = m.getAttribute('href');
       const targetEl = targetId ? document.querySelector(targetId) : null;
       if (targetEl) {
         e.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth' });
+        const targetY = idx === 0
+          ? 0
+          : Math.max(0, targetEl.getBoundingClientRect().top + window.pageYOffset - 85);
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
     });
   });
