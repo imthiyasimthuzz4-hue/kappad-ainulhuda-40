@@ -5526,10 +5526,24 @@ body,
 }
 
 /* Clean Official Poster Plaque */
-.official-poster-wrapper {
-  background: #FFFFFF !important;
+.official-poster-wrapper,
+#mainPosterCard {
+  background: #0A1120 !important;
+  max-width: 560px !important;
+  width: 100% !important;
+  margin: 0 auto 2.25rem !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
   border: 2px solid #EED074 !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6) !important;
+}
+
+.hero-official-poster-img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  border-radius: 16px !important;
 }
 
 .vintage-stamp-badge {
@@ -5542,6 +5556,22 @@ body,
 .stamp-top,
 .stamp-bottom {
   color: #F8FAFC !important;
+}
+
+/* Remove Background Sketch Shapes & Noise Behind Photos and Cards */
+#globalOceanAmbient,
+.kappad-coastal-ambient,
+.grand-caravel-vessel,
+.coastal-ambient-sun,
+.ambient-sunbeam-rays,
+.ambient-seagulls-layer,
+.ambient-palm-silhouette,
+.coastal-ambient-waves,
+.coastal-backdrop,
+.vintage-film-grain,
+.maritime-panorama-card .sketch-ship-svg,
+.maritime-panorama-card .ship-wake-ripple {
+  display: none !important;
 }
 
 /* 3. Section Headings on Dark Canvas (#FFFFFF Titles + Soft Light Gold #EED074 Malayalam) */
@@ -5975,4 +6005,136 @@ body,
   #graduates .grad-meta {
     font-size: 0.68rem !important;
   }
+}
+
+/* ==========================================================================
+   UNIVERSAL LEGIBILITY GUARD FOR ALL WHITE CARDS (ZERO WHITE-ON-WHITE TEXT)
+   ========================================================================== */
+:is(.countdown-card, .kappad-hist-card, .timeline-card, .inst-card, .campus-main-photo-card, .conf-feat-card, .session-card, .reach-card, .campus-address-card, .souvenir-showcase-card, .souvenir-booking-card, .comment-board-panel, .event-chatbot-panel, .wish-form, .c-stat-box, .stat-counter-item, .maritime-meta-row) :is(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, a, em, div, select, input, textarea) {
+  color: #0A1120 !important;
+  text-shadow: none !important;
+}
+
+select option {
+  background: #FFFFFF !important;
+  color: #0A1120 !important;
+}
+
+/* Restore intentional muted slate and Malayalam dark navy accents inside white cards */
+.countdown-header p,
+.kappad-hist-card p,
+.timeline-card p,
+.inst-desc,
+.inst-est,
+.inst-stats-row,
+.inst-stats-row span,
+.campus-card-details p,
+.campus-photo-meta .meta-desc,
+.conf-feat-card p,
+.session-body p,
+.reach-card p,
+.fare-sub,
+.addr-details p,
+.souvenir-highlights li,
+.c-stat-lbl,
+.stat-label,
+.wish-bubble p,
+.wish-bubble-head span,
+.maritime-meta-row p,
+.maritime-meta-row span,
+.chatbot-online-status,
+.chat-time {
+  color: #334155 !important;
+}
+
+.hist-ml,
+.timeline-ml,
+.inst-ml-sub,
+.campus-sub-ml,
+.booking-head p,
+.panel-header-strip small,
+.bot-msg .chat-sub-hint {
+  color: #1E3A6E !important;
+}
+
+.inst-num-badge {
+  color: rgba(10, 17, 32, 0.14) !important;
+}
+
+.campus-main-photo-card .c-tag,
+.timeline-phase-tag {
+  background: #F1F5F9 !important;
+  color: #0A1120 !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+/* Re-apply explicit Soft Gold / White colors on Dark Navy elements inside white cards */
+.timer-box.highlight-box,
+.c-stat-box.highlight-box,
+.hist-year-badge,
+.highlight-yr,
+.timeline-year,
+.inst-cat-badge,
+.reach-fare-tag,
+.campus-main-photo-card .photo-badge,
+.souvenir-price-ribbon,
+.book-spine,
+.book-cover,
+.book-emblem-circle,
+.souvenir-total-bar,
+.chatbot-avatar,
+.chatbot-badge,
+.user-msg .chat-bubble,
+.comment-board-panel .btn-crimson {
+  background: #0A1120 !important;
+  border-color: #EED074 !important;
+  color: #EED074 !important;
+}
+
+.timer-box.highlight-box .timer-number,
+.c-stat-box.highlight-box .c-stat-num,
+.souvenir-price-ribbon .price-val,
+.book-ml-title,
+.book-ornament-top,
+.book-emblem-circle,
+.book-emblem-circle span,
+.souvenir-total-bar strong,
+.chatbot-avatar,
+.chatbot-badge,
+.comment-board-panel .btn-crimson,
+.comment-board-panel .btn-crimson span,
+.hist-year-badge,
+.highlight-yr,
+.timeline-year,
+.inst-cat-badge,
+.reach-fare-tag,
+.campus-main-photo-card .photo-badge {
+  color: #EED074 !important;
+}
+
+.timer-box.highlight-box .timer-label,
+.c-stat-box.highlight-box .c-stat-lbl,
+.souvenir-price-ribbon .price-lbl,
+.souvenir-total-bar,
+.souvenir-total-bar span,
+.user-msg .chat-bubble,
+.user-msg .chat-bubble span,
+.user-msg .chat-bubble strong {
+  color: #FFFFFF !important;
+}
+
+.book-sub {
+  color: #CBD5E1 !important;
+}
+
+/* Dark Canvas Milestone Stats Row */
+.stat-box {
+  background: #121C32 !important;
+  border: 1px solid rgba(238, 208, 116, 0.35) !important;
+}
+.stat-box .stat-number {
+  color: #EED074 !important;
+}
+.stat-box .stat-text {
+  color: #F8FAFC !important;
 }
