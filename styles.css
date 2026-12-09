@@ -5558,7 +5558,7 @@ body,
   color: #F8FAFC !important;
 }
 
-/* Remove Background Sketch Shapes & Noise Behind Photos and Cards */
+/* Keep global wireframe sketch overlays hidden behind student/campus photos, while enabling rich filled Maritime Coastal Ships in #coastal & .sea-canvas */
 #globalOceanAmbient,
 .kappad-coastal-ambient,
 .grand-caravel-vessel,
@@ -5567,11 +5567,101 @@ body,
 .ambient-seagulls-layer,
 .ambient-palm-silhouette,
 .coastal-ambient-waves,
-.coastal-backdrop,
-.vintage-film-grain,
-.maritime-panorama-card .sketch-ship-svg,
-.maritime-panorama-card .ship-wake-ripple {
+.vintage-film-grain {
   display: none !important;
+}
+
+/* Re-enable clean atmospheric backdrop inside #coastal only */
+#coastal .coastal-backdrop {
+  display: block !important;
+  opacity: 0.9 !important;
+}
+
+.coastal-bg-ship {
+  position: absolute;
+  top: 12%;
+  left: -15%;
+  width: 240px;
+  height: 130px;
+  pointer-events: none;
+  animation: coastalBgCruise 42s linear infinite;
+}
+
+@keyframes coastalBgCruise {
+  0% { transform: translateX(-10vw) translateY(0px); opacity: 0; }
+  8% { opacity: 0.9; }
+  92% { opacity: 0.9; }
+  100% { transform: translateX(115vw) translateY(-6px); opacity: 0; }
+}
+
+/* Maritime Panorama Canvas Upgrades */
+.sea-canvas {
+  background: linear-gradient(180deg, #071024 0%, #0B1B3A 46%, #0D3559 76%, #09172E 100%) !important;
+  height: 310px !important;
+}
+
+.sea-moon-glow {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 225, 0.92) 0%, rgba(238, 208, 116, 0.42) 38%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sea-water-shimmer {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 95px;
+  background: radial-gradient(ellipse at top, rgba(238, 208, 116, 0.28) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sailing-vessel {
+  top: 16% !important;
+  width: 215px !important;
+  height: 145px !important;
+  z-index: 4 !important;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55)) !important;
+}
+
+.sailing-vessel-far {
+  top: 23% !important;
+  width: 120px !important;
+  height: 82px !important;
+  z-index: 3 !important;
+  opacity: 0.85;
+  animation: shipVoyageFar 38s linear infinite !important;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)) !important;
+}
+
+@keyframes shipVoyageFar {
+  0% { left: 88%; transform: scaleX(-1) translateY(0px); }
+  50% { left: 38%; transform: scaleX(-1) translateY(-4px); }
+  100% { left: -14%; transform: scaleX(-1) translateY(0px); }
+}
+
+@media (max-width: 640px) {
+  .sea-canvas {
+    height: 245px !important;
+  }
+  .sailing-vessel {
+    width: 165px !important;
+    height: 115px !important;
+    top: 18% !important;
+  }
+  .sailing-vessel-far {
+    width: 95px !important;
+    height: 66px !important;
+  }
 }
 
 /* 3. Section Headings on Dark Canvas (#FFFFFF Titles + Soft Light Gold #EED074 Malayalam) */

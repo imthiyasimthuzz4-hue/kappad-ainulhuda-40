@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body class="vintage-theme">
 
@@ -428,6 +428,15 @@
       <div class="coastal-backdrop">
         <div class="coastal-sun"></div>
         <div class="coastal-stars"></div>
+        <!-- Subtle Distant Horizon Ship Gliding Across Coastal Section -->
+        <div class="coastal-bg-ship" aria-hidden="true">
+          <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28 84 L192 84 C176 104 48 104 28 84 Z" fill="rgba(238,208,116,0.22)"/>
+            <path d="M110 14 C144 30 144 68 110 80 L110 14 Z" fill="rgba(255,255,255,0.18)"/>
+            <path d="M72 28 C98 40 98 68 72 80 L72 28 Z" fill="rgba(238,208,116,0.16)"/>
+            <path d="M145 36 C168 46 168 68 145 80 L145 36 Z" fill="rgba(255,255,255,0.14)"/>
+          </svg>
+        </div>
         <!-- Coastal Seagulls -->
         <div class="seagull seagull-1"></div>
         <div class="seagull seagull-2"></div>
@@ -484,68 +493,76 @@
           
           <div class="sea-canvas">
             
-            <!-- Distant Horizon -->
+            <!-- Moonlit Golden Horizon & Shimmering Reflection -->
+            <div class="sea-moon-glow"></div>
             <div class="sea-horizon"></div>
+            <div class="sea-water-shimmer"></div>
 
-            <!-- Gentle Bobbing Sketch Vessel on the Sea -->
-            <div class="sailing-vessel" id="sailingVessel">
-              <svg viewBox="0 0 180 140" class="ship-svg sketch-ship-svg" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Hand-Sketched Curved Malabar Dhow Hull -->
-                <path d="M 22 92 C 40 120, 140 120, 162 92 C 148 100, 42 100, 22 92 Z" fill="rgba(253,230,138,0.06)" stroke="#fde68a" stroke-width="2"/>
-                <path d="M 30 93 L 154 92 L 146 84 L 38 84 Z" stroke="#fde68a" stroke-width="1.3"/>
-                <path d="M 36 100 Q 92 109 148 99" stroke="#f59e0b" stroke-width="0.9" opacity="0.7"/>
-                <path d="M 48 107 Q 92 114 136 106" stroke="#fde68a" stroke-width="0.75" opacity="0.5"/>
-                <path d="M 44 96 L 40 105 M 54 98 L 50 107 M 132 98 L 128 107 M 140 96 L 136 105" stroke="#fde68a" stroke-width="0.8" opacity="0.6"/>
-                <!-- Sketch Masts -->
-                <line x1="90" y1="18" x2="90" y2="85" stroke="#fde68a" stroke-width="2.2"/>
-                <line x1="52" y1="34" x2="52" y2="85" stroke="#fde68a" stroke-width="1.8"/>
-                <line x1="128" y1="42" x2="128" y2="85" stroke="#fde68a" stroke-width="1.6"/>
-                <!-- Fine Rigging Lines -->
-                <line x1="90" y1="20" x2="22" y2="90" stroke="#fde68a" stroke-width="0.85" opacity="0.55"/>
-                <line x1="90" y1="20" x2="162" y2="90" stroke="#fde68a" stroke-width="0.85" opacity="0.55"/>
-                <line x1="52" y1="36" x2="24" y2="84" stroke="#fde68a" stroke-width="0.7" opacity="0.45"/>
-                <!-- Main Sails Sketch with Shading Lines -->
-                <path d="M 90 24 C 120 36, 120 72, 90 80 C 104 62, 104 38, 90 24 Z" fill="rgba(255,251,235,0.08)" stroke="#fef3c7" stroke-width="1.5"/>
-                <path d="M 102 36 Q 112 52 103 68 M 96 46 L 111 46" stroke="#fde68a" stroke-width="0.8" opacity="0.6"/>
-                <path d="M 90 28 C 68 40, 68 68, 90 78 Z" fill="rgba(255,251,235,0.05)" stroke="#fde68a" stroke-width="1.2"/>
-                <!-- Fore, Jib & Mizzen Sails -->
-                <path d="M 52 38 C 74 46, 74 72, 52 78 Z" fill="rgba(255,251,235,0.07)" stroke="#fef3c7" stroke-width="1.2"/>
-                <path d="M 24 84 L 52 40 L 52 84 Z" stroke="#fde68a" stroke-width="1.1" stroke-dasharray="12 2"/>
-                <path d="M 128 46 C 146 54, 146 72, 128 78 Z" fill="rgba(255,251,235,0.06)" stroke="#fde68a" stroke-width="1.1"/>
-                <!-- Sketch Pennant & Water Ripples -->
-                <path d="M 90 16 L 110 21 L 90 26" stroke="#f59e0b" stroke-width="1.4"/>
-                <path d="M 12 120 Q 90 128 170 118" stroke="#93c5fd" stroke-width="1.1" opacity="0.65" stroke-dasharray="14 5"/>
+            <!-- Distant Horizon Ship (1498 Fleet Companion) -->
+            <div class="sailing-vessel sailing-vessel-far" aria-hidden="true">
+              <svg viewBox="0 0 200 140" class="ship-svg royal-ship-svg" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 98 L174 96 L158 112 C136 118 68 118 42 110 Z" fill="#182742" stroke="#EED074" stroke-width="1.2"/>
+                <rect x="98" y="24" width="3.5" height="74" fill="#EED074"/>
+                <rect x="64" y="40" width="2.8" height="58" fill="#EED074"/>
+                <rect x="134" y="46" width="2.5" height="52" fill="#EED074"/>
+                <path d="M101 28 C134 40 132 76 101 86 C112 64 112 44 101 28 Z" fill="#E2E8F0" opacity="0.9"/>
+                <path d="M67 43 C90 52 90 78 67 86 C75 68 75 54 67 43 Z" fill="#CBD5E1" opacity="0.85"/>
+                <path d="M136 49 C155 56 155 76 136 84 C143 70 143 58 136 49 Z" fill="#F1F5F9" opacity="0.82"/>
+                <path d="M101 22 L118 26 L101 30 Z" fill="#EED074"/>
               </svg>
-              <!-- Foam Wake / Ripple -->
+            </div>
+
+            <!-- Lead Royal Sailing Ship (Kappad Historic Caravel / Malabar Uru) -->
+            <div class="sailing-vessel" id="sailingVessel">
+              <svg viewBox="0 0 240 165" class="ship-svg royal-ship-svg" xmlns="http://www.w3.org/2000/svg">
+                <!-- Solid Sculpted Hull with Gold Trim -->
+                <path d="M22 106 L216 102 L198 124 C172 134 74 136 42 124 Z" fill="#14223D" stroke="#EED074" stroke-width="1.8"/>
+                <path d="M36 112 L202 109" stroke="#EED074" stroke-width="1.4" opacity="0.85"/>
+                <path d="M18 106 L64 96 L74 106 Z" fill="#1E3054" stroke="#EED074" stroke-width="1.2"/>
+                <path d="M174 104 L216 92 L206 105 Z" fill="#1E3054" stroke="#EED074" stroke-width="1.2"/>
+                <!-- Masts -->
+                <rect x="118" y="18" width="4.5" height="90" fill="#EED074"/>
+                <rect x="74" y="36" width="3.5" height="72" fill="#EED074"/>
+                <rect x="162" y="42" width="3.5" height="64" fill="#EED074"/>
+                <!-- Main & Topsail -->
+                <path d="M122 24 C162 40 162 82 122 96 C136 68 136 44 122 24 Z" fill="#FFFDF7" stroke="#EED074" stroke-width="1.2"/>
+                <path d="M118 32 C94 46 94 78 118 92 Z" fill="#F1E7C8" opacity="0.95"/>
+                <!-- Fore Sail & Jib -->
+                <path d="M77 40 C106 52 106 84 77 95 C88 74 88 54 77 40 Z" fill="#F8FAFC" stroke="#EED074" stroke-width="1"/>
+                <path d="M32 98 L74 44 L74 96 Z" fill="#EED074" opacity="0.88"/>
+                <!-- Mizzen Lateen Sail -->
+                <path d="M165 46 C192 56 192 84 165 94 C174 75 174 58 165 46 Z" fill="#FFFDF7" stroke="#EED074" stroke-width="1"/>
+                <!-- Royal Pennants -->
+                <path d="M122 15 L146 21 L122 27 Z" fill="#EED074"/>
+                <path d="M77 33 L94 37 L77 41 Z" fill="#D97706"/>
+              </svg>
               <div class="ship-wake-ripple"></div>
             </div>
 
             <!-- Flowing Waves System -->
             <div class="waves-system">
-              <!-- Back Wave (Gentle Deep Blue) -->
               <svg class="ocean-wave wave-back-layer" viewBox="0 0 1440 100" preserveAspectRatio="none">
-                <path d="M0,35 C240,65 480,10 720,40 C960,70 1200,15 1440,35 L1440,100 L0,100 Z" fill="rgba(14, 116, 144, 0.4)"/>
+                <path d="M0,35 C240,65 480,10 720,40 C960,70 1200,15 1440,35 L1440,100 L0,100 Z" fill="rgba(18, 52, 92, 0.55)"/>
               </svg>
-              <!-- Mid Wave (Turquoise Swell) -->
               <svg class="ocean-wave wave-mid-layer" viewBox="0 0 1440 100" preserveAspectRatio="none">
-                <path d="M0,45 C180,15 360,75 540,40 C720,10 900,60 1080,30 C1260,10 1380,50 1440,42 L1440,100 L0,100 Z" fill="rgba(2, 132, 199, 0.6)"/>
+                <path d="M0,45 C180,15 360,75 540,40 C720,10 900,60 1080,30 C1260,10 1380,50 1440,42 L1440,100 L0,100 Z" fill="rgba(16, 78, 120, 0.72)"/>
               </svg>
-              <!-- Front Wave with Foam Tips -->
               <svg class="ocean-wave wave-front-layer" viewBox="0 0 1440 100" preserveAspectRatio="none">
-                <path d="M0,55 C200,85 400,28 600,62 C800,95 1000,40 1200,72 C1340,82 1400,55 1440,58 L1440,100 L0,100 Z" fill="#04091e"/>
+                <path d="M0,55 C200,85 400,28 600,62 C800,95 1000,40 1200,72 C1340,82 1400,55 1440,58 L1440,100 L0,100 Z" fill="#070E1E"/>
               </svg>
             </div>
 
-            <!-- Coastal Shore Silhouette: Coconut Palms & Parappally Rocks -->
+            <!-- Kappad Coastal Shore Silhouette: Coconut Palms, Rocks & Parappally Masjid -->
             <div class="coastal-silhouette-wrap">
-              <svg viewBox="0 0 1200 120" preserveAspectRatio="none" class="coastline-svg">
-                <!-- Rocky Shoreline -->
-                <path d="M 0 120 L 0 95 C 60 92, 110 84, 170 90 C 230 96, 280 105, 340 100 C 400 95, 460 88, 520 92 C 600 97, 720 102, 850 94 C 950 88, 1050 96, 1200 90 L 1200 120 Z" fill="#020512"/>
-                <!-- Beach Rock Silhouette (Parappally Rock) -->
-                <path d="M 980 94 C 1000 68, 1030 62, 1055 70 C 1080 78, 1100 88, 1115 94 Z" fill="#01040f"/>
+              <svg viewBox="0 0 1200 130" preserveAspectRatio="none" class="coastline-svg">
+                <!-- Parappally Rocky Headland & Shore -->
+                <path d="M 0 130 L 0 106 C 90 102, 160 96, 240 104 C 340 112, 480 114, 650 108 C 800 102, 920 92, 1020 82 C 1085 75, 1145 78, 1200 84 L 1200 130 Z" fill="#050B18"/>
+                <!-- Parappally Beach Mosque Silhouette on Headland -->
+                <path d="M 1072 82 L 1072 62 C 1072 52 1086 48 1096 52 C 1106 48 1120 52 1120 62 L 1120 82 Z" fill="#070E1E" stroke="rgba(238,208,116,0.4)" stroke-width="1"/>
+                <path d="M 1084 52 C 1088 38 1104 38 1108 52 Z" fill="#EED074" opacity="0.55"/>
+                <rect x="1126" y="40" width="6" height="42" fill="#070E1E" stroke="rgba(238,208,116,0.35)" stroke-width="0.8"/>
+                <polygon points="1129,30 1124,41 1134,41" fill="#EED074" opacity="0.65"/>
               </svg>
-              <div class="palm-fronds palm-left"></div>
-              <div class="palm-fronds palm-right"></div>
             </div>
 
           </div>
@@ -1497,6 +1514,6 @@
   </footer>
 
   <script src="graduates-data.js?v=21"></script>
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>

@@ -790,6 +790,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const souvenirReceipt = document.getElementById('souvenirReceipt');
 
   const SOUVENIR_UNIT_PRICE = 400;
+  const COMMITTEE_WHATSAPP = '918086206650';
+  const COMMITTEE_EMAIL = 'kappadaynulhuda2026@gmail.com';
 
   if (souvQty && souvTotalPrice) {
     souvQty.addEventListener('change', () => {
@@ -815,17 +817,46 @@ document.addEventListener('DOMContentLoaded', () => {
       bookings.unshift({ bookingId, name, phone, qty, total, mode, address, date: new Date().toISOString() });
       localStorage.setItem('ainulhuda_souvenir_bookings', JSON.stringify(bookings.slice(0, 20)));
 
+      // Background delivery to Committee Email via FormSubmit
+      const syncStatusEl = () => document.getElementById('souvEmailStatus');
+      fetch(`https://formsubmit.co/ajax/${COMMITTEE_EMAIL}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: `Souvenir Pre-Booking ${bookingId} - ${name}`,
+          Booking_ID: bookingId,
+          Customer_Name: name,
+          Phone_WhatsApp: phone,
+          Copies: qty,
+          Estimated_Total: `Rs. ${total}`,
+          Collection_Mode: mode,
+          Full_Address: address
+        })
+      })
+      .then((res) => res.ok ? res.json() : Promise.reject())
+      .then(() => {
+        const el = syncStatusEl();
+        if (el) el.textContent = `📧 ബുക്കിംഗ് വിവരങ്ങൾ കമ്മിറ്റി ഇമെയിലിലേക്ക് (${COMMITTEE_EMAIL}) അയച്ചു.`;
+      })
+      .catch(() => {
+        const el = syncStatusEl();
+        if (el) el.textContent = '📲 താഴെയുള്ള WhatsApp ബട്ടൺ വഴി കമ്മിറ്റിയെ അറിയിക്കാം.';
+      });
+
       if (souvenirReceipt) {
         const waText = encodeURIComponent(
-          `Assalamu Alaikum! Souvenir Pre-Booking Confirmation\nBooking ID: ${bookingId}\nName: ${name}\nCopies: ${qty}\nApprox Total: Rs.${total}\nMode: ${mode}\nAddress: ${address}`
+          `Assalamu Alaikum! 40th Anniversary Souvenir Pre-Booking\nBooking ID: ${bookingId}\nName: ${name}\nMobile: ${phone}\nCopies: ${qty}\nApprox Total: Rs.${total}\nMode: ${mode}\nAddress: ${address}`
         );
+        const waUrl = `https://wa.me/${COMMITTEE_WHATSAPP}?text=${waText}`;
         souvenirReceipt.style.display = 'block';
         souvenirReceipt.innerHTML = `
           <strong>✅ പ്രീ-ബുക്കിംഗ് രേഖപ്പെടുത്തി! (Pre-Booking Recorded)</strong><br>
           <span>Booking ID: <strong>${escapeHTML(bookingId)}</strong></span><br>
-          <span>Name: <strong>${escapeHTML(name)}</strong> • Copies: <strong>${qty}</strong> (Approx. ₹${total.toLocaleString('en-IN')})</span><br>
-          <span>Mode: ${escapeHTML(mode)}</span><br><br>
-          <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.55rem 1rem;font-size:0.82rem;">📲 SAVE / SHARE BOOKING SLIP</a>
+          <span>Name: <strong>${escapeHTML(name)}</strong> • Mobile: <strong>${escapeHTML(phone)}</strong></span><br>
+          <span>Copies: <strong>${qty}</strong> (Approx. ₹${total.toLocaleString('en-IN')}) • Mode: <strong>${escapeHTML(mode)}</strong></span><br>
+          <span>Address: <strong>${escapeHTML(address)}</strong></span><br>
+          <span id="souvEmailStatus" style="display:block;margin-top:0.35rem;font-size:0.82rem;color:#1E3A6E;">⏳ കമ്മിറ്റിയുടെ ഇമെയിലിലേക്ക് വിവരങ്ങൾ അയക്കുന്നു...</span><br>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.6rem 1.05rem;font-size:0.84rem;display:inline-flex;">📲 SEND TO COMMITTEE WHATSAPP (8086206650)</a>
         `;
       }
 
