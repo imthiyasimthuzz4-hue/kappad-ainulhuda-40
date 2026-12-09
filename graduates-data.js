@@ -8,7 +8,7 @@ window.HASANI_BATCHES = [
     "scholars": [
       {
         "name": "Marzooque",
-        "photo": "assets/graduates/batch%2013/Marzooque.jpeg",
+        "photo": "assets/graduates/batch%2013/Marzooque.jpeg?v=1796834732",
         "localPath": "assets/graduates/batch 13/Marzooque.jpeg"
       }
     ]
@@ -20,7 +20,7 @@ window.HASANI_BATCHES = [
     "scholars": [
       {
         "name": "Shafeeque",
-        "photo": "assets/graduates/batch%2014/Shafeeque.jpeg",
+        "photo": "assets/graduates/batch%2014/Shafeeque.jpeg?v=1796834733",
         "localPath": "assets/graduates/batch 14/Shafeeque.jpeg"
       }
     ]
@@ -32,7 +32,7 @@ window.HASANI_BATCHES = [
     "scholars": [
       {
         "name": "Muzammil",
-        "photo": "assets/graduates/batch%2015/Muzammil.jpeg",
+        "photo": "assets/graduates/batch%2015/Muzammil.jpeg?v=1796834735",
         "localPath": "assets/graduates/batch 15/Muzammil.jpeg"
       }
     ]
@@ -44,17 +44,17 @@ window.HASANI_BATCHES = [
     "scholars": [
       {
         "name": "Anas Bin Samad",
-        "photo": "assets/graduates/batch%2016/Anas%20Bin%20Samad.jpeg",
+        "photo": "assets/graduates/batch%2016/Anas%20Bin%20Samad.jpeg?v=1796834736",
         "localPath": "assets/graduates/batch 16/Anas Bin Samad.jpeg"
       },
       {
         "name": "MUhammad Ali",
-        "photo": "assets/graduates/batch%2016/MUhammad%20Ali.jpeg",
+        "photo": "assets/graduates/batch%2016/MUhammad%20Ali.jpeg?v=1796834739",
         "localPath": "assets/graduates/batch 16/MUhammad Ali.jpeg"
       },
       {
         "name": "Suhail N",
-        "photo": "assets/graduates/batch%2016/Suhail%20N.jpeg",
+        "photo": "assets/graduates/batch%2016/Suhail%20N.jpeg?v=1796834741",
         "localPath": "assets/graduates/batch 16/Suhail N.jpeg"
       }
     ]
