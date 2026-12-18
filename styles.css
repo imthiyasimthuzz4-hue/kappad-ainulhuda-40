@@ -7663,3 +7663,126 @@ select option {
   object-fit: cover;
   background: #070E1E;
 }
+
+/* ==========================================================================
+   STANDALONE SINGLE-LINK CAMPAIGN PAGE (/campaign/)
+   ========================================================================== */
+.standalone-campaign-page {
+  background: #0A1120 !important;
+  min-height: 100vh;
+}
+
+.standalone-camp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(10, 17, 32, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(238, 208, 116, 0.28);
+  padding: 0.75rem 1.25rem;
+}
+
+.standalone-topbar-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.standalone-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.standalone-top-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid #EED074;
+  background: #131E36;
+  color: #EED074 !important;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.standalone-top-home-btn:hover {
+  background: #1E3A6E;
+  transform: translateY(-1px);
+}
+
+.standalone-camp-main {
+  padding-top: 0.5rem;
+}
+
+.standalone-campaign-section {
+  padding-top: 2.2rem !important;
+  padding-bottom: 3.5rem !important;
+  border-top: none !important;
+}
+
+.campaign-main-site-cta {
+  margin-top: 1.75rem;
+  background: linear-gradient(145deg, #111D38 0%, #0A1120 100%);
+  border: 2px solid #EED074;
+  border-radius: 20px;
+  padding: 1.65rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.main-site-cta-kicker {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #EED074;
+  margin-bottom: 0.45rem;
+}
+
+.campaign-main-site-cta h3 {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 0.45rem;
+}
+
+.campaign-main-site-cta p {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #CBD5E1;
+  max-width: 540px;
+  margin: 0 auto 1.2rem;
+}
+
+.main-site-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.9rem 1.5rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 800 !important;
+  text-decoration: none;
+  border-radius: 14px !important;
+}
+
+.standalone-camp-footer {
+  padding: 1.8rem 1rem 2.2rem !important;
+}
+
+@media (max-width: 640px) {
+  .main-site-cta-btn {
+    width: 100%;
+    font-size: 0.82rem !important;
+  }
+}

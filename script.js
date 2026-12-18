@@ -310,6 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const drawerLinks = document.querySelectorAll('.drawer-link');
 
   window.addEventListener('scroll', () => {
+    if (!siteHeader) return;
     if (window.scrollY > 50) {
       siteHeader.classList.add('scrolled');
     } else {
@@ -1072,10 +1073,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   updateJoinedBadge();
 
+  const ASSET_PREFIX = window.ASSET_PREFIX || '';
+
+  function getDirectCampaignShareUrl() {
+    const cleanUrl = window.location.href.split('#')[0].split('?')[0];
+    if (/\/campaign(\/index\.html)?\/?$/i.test(window.location.pathname)) {
+      return cleanUrl;
+    }
+    const dirBase = cleanUrl.replace(/index\.html$/i, '').replace(/\/$/, '');
+    return `${dirBase}/campaign/`;
+  }
+
   // Share campaign link button
   if (campShareLinkBtn) {
     campShareLinkBtn.addEventListener('click', () => {
-      const shareUrl = `${window.location.origin}${window.location.pathname}#photo-campaign`;
+      const shareUrl = getDirectCampaignShareUrl();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).catch(() => {});
       }
@@ -1340,10 +1352,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.lineTo(W - 220, 228);
       ctx.stroke();
 
-      // 4. Main Proclamation Headline ("ഞാനും കാപ്പാടേക്ക് !")
+      // 4. Main Proclamation Headline ("ഞാനും കാപ്പാട്ടേക്ക് !")
       ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
       ctx.font = '800 68px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഞാനും കാപ്പാടേക്ക് !', W / 2, 315);
+      ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', W / 2, 315);
 
       ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
       ctx.font = '700 24px "Noto Sans Malayalam", Montserrat, sans-serif';
@@ -1478,7 +1490,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/^-|-$/g, '') || 'poster';
       const a = document.createElement('a');
       a.href = generatedPosterDataUrl;
-      a.download = `njanum-kappadekku-${safeName}.png`;
+      a.download = `njanum-kappattekk-${safeName}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1487,17 +1499,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (campShareWaBtn) {
     campShareWaBtn.addEventListener('click', async () => {
-      const shareText = `*ഞാനും കാപ്പാടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nനിങ്ങളുടെ പേരും ഫോട്ടോയും നൽകി വിളംബരത്തിൽ പങ്കുചേരൂ:\n${window.location.href.split('#')[0]}#photo-campaign`;
+      const shareUrl = getDirectCampaignShareUrl();
+      const shareText = `*ഞാനും കാപ്പാട്ടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nഈ ഒറ്റ ലിങ്കിൽ കയറി നിങ്ങളുടെ ഫോട്ടോയും പേരും നൽകി പോസ്റ്ററും 30 സെക്കന്റ് വീഡിയോയും നിർമ്മിക്കൂ:\n${shareUrl}`;
 
       // Try native Web Share with PNG image on mobile devices
       if (navigator.share && generatedPosterDataUrl) {
         try {
           const res = await fetch(generatedPosterDataUrl);
           const blob = await res.blob();
-          const file = new File([blob], 'njanum-kappadekku.png', { type: 'image/png' });
+          const file = new File([blob], 'njanum-kappattekk.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: 'ഞാനും കാപ്പാടേക്ക് ! • Kappad Ainul Huda 40th Anniversary',
+              title: 'ഞാനും കാപ്പാട്ടേക്ക് ! • Kappad Ainul Huda 40th Anniversary',
               text: shareText,
               files: [file]
             });
@@ -1596,7 +1609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderVideoFrame(ctx, W, H, elapsedSec, assets, opts) {
-    const { coastImg, campusImg, portraitImg } = assets;
+    const { coastImg, gatewayImg, campusImg, portraitImg } = assets;
     const { nameVal, placeVal, isIvory } = opts;
 
     // Clear canvas with Deep Navy base
@@ -1604,69 +1617,169 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillRect(0, 0, W, H);
 
     // ------------------------------------------------------------------------
-    // SCENE 1 (0.0s - 2.4s): 1498 Historic Kappad Coast & Sailing Ships
+    // SCENE 1 (0.0s - 5.8s): 1498 Vasco da Gama & Historic Kappad Coast
     // ------------------------------------------------------------------------
-    if (elapsedSec < 2.55) {
-      const p1 = clamp01(elapsedSec / 2.4);
-      const alpha1 = elapsedSec < 2.0 ? clamp01(elapsedSec / 0.4) : 1 - clamp01((elapsedSec - 2.0) / 0.55);
+    if (elapsedSec < 5.95) {
+      const p1 = clamp01(elapsedSec / 5.8);
+      const alpha1 = elapsedSec < 0.6 ? clamp01(elapsedSec / 0.6) : (elapsedSec > 5.2 ? 1 - clamp01((elapsedSec - 5.2) / 0.75) : 1);
       ctx.save();
       ctx.globalAlpha = alpha1;
       if (coastImg) {
-        drawCoverImage(ctx, coastImg, W, H, 1.06 + p1 * 0.1, -18 + p1 * 36, 0);
+        drawCoverImage(ctx, coastImg, W, H, 1.04 + p1 * 0.12, -28 + p1 * 54, 0);
       }
       const grad1 = ctx.createLinearGradient(0, 0, 0, H);
-      grad1.addColorStop(0, 'rgba(7, 14, 30, 0.72)');
-      grad1.addColorStop(0.45, 'rgba(7, 14, 30, 0.35)');
-      grad1.addColorStop(1, 'rgba(7, 14, 30, 0.92)');
+      grad1.addColorStop(0, 'rgba(7, 14, 30, 0.78)');
+      grad1.addColorStop(0.42, 'rgba(7, 14, 30, 0.3)');
+      grad1.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
       ctx.fillStyle = grad1;
       ctx.fillRect(0, 0, W, H);
 
-      const textUp = (1 - easeOutCubic(elapsedSec / 0.75)) * 28;
+      const textUp = (1 - easeOutCubic(elapsedSec / 1.1)) * 30;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 24px Montserrat, sans-serif';
-      ctx.fillText('1498 • KAPPAD MARITIME HERITAGE', W / 2, 310 + textUp);
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.fillText('MAY 20, 1498  •  HISTORIC KAPPAD SHORES', W / 2, 235 + textUp);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 44px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ചരിത്രമുറങ്ങുന്ന കാപ്പാട് തീരം', W / 2, 390 + textUp);
+      ctx.fillText('ചരിത്രമുറങ്ങുന്ന കാപ്പാട് തീരം', W / 2, 315 + textUp);
 
       ctx.fillStyle = '#EED074';
-      ctx.font = '700 28px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('വിദേശ കപ്പലുകൾ നങ്കൂരമിട്ട മണ്ണിൽ...', W / 2, 960 - textUp * 0.5);
+      ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('1498 മെയ് 20-ന് വാസ്കോഡഗാമയുടെ കപ്പലുകൾ', W / 2, 920 - textUp * 0.4);
+      ctx.fillText('ഈ അറബിക്കടലോരത്ത് നങ്കൂരമിട്ടു...', W / 2, 965 - textUp * 0.4);
 
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 24px Montserrat, sans-serif';
-      ctx.fillText('FROM THE SHORES OF 1498 TO 1986', W / 2, 1015 - textUp * 0.5);
+      ctx.font = '700 20px Montserrat, sans-serif';
+      ctx.fillText('WHERE GLOBAL MARITIME HISTORY BEGAN', W / 2, 1030 - textUp * 0.4);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 2 (2.0s - 4.7s): Ainul Huda Campus & 40th Anniversary Reveal
+    // SCENE 2 (5.2s - 11.4s): Zamorin Defense & PKK Bava's Compassionate Dream
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 2.0 && elapsedSec < 4.95) {
-      const localT = elapsedSec - 2.0;
-      const alpha2 = localT < 0.5 ? clamp01(localT / 0.5) : (elapsedSec > 4.4 ? 1 - clamp01((elapsedSec - 4.4) / 0.55) : 1);
-      const p2 = clamp01(localT / 2.8);
+    if (elapsedSec >= 5.2 && elapsedSec < 11.6) {
+      const localT = elapsedSec - 5.2;
+      const alpha2 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 10.8 ? 1 - clamp01((elapsedSec - 10.8) / 0.8) : 1);
+      const p2 = clamp01(localT / 6.2);
       ctx.save();
       ctx.globalAlpha = alpha2;
-      if (campusImg) {
-        drawCoverImage(ctx, campusImg, W, H, 1.12 - p2 * 0.08, 12 - p2 * 24, 0);
+      if (coastImg) {
+        drawCoverImage(ctx, coastImg, W, H, 1.18 - p2 * 0.08, 36 - p2 * 64, -18 + p2 * 24);
       }
       const grad2 = ctx.createLinearGradient(0, 0, 0, H);
-      grad2.addColorStop(0, 'rgba(7, 14, 30, 0.85)');
-      grad2.addColorStop(0.5, 'rgba(10, 17, 32, 0.62)');
-      grad2.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
+      grad2.addColorStop(0, 'rgba(7, 14, 30, 0.86)');
+      grad2.addColorStop(0.5, 'rgba(10, 17, 32, 0.64)');
+      grad2.addColorStop(1, 'rgba(7, 14, 30, 0.96)');
       ctx.fillStyle = grad2;
       ctx.fillRect(0, 0, W, H);
 
-      // Zooming 40 Emblem Crest
-      const crestScale = 0.72 + easeOutCubic(localT / 0.7) * 0.28;
+      const s2Ease = (1 - easeOutCubic(localT / 1.1)) * 28;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.fillText('FROM STRUGGLE TO HOPE', W / 2, 260 + s2Ease);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('സാമൂതിരിയുടെ പോരാട്ട മണ്ണ്', W / 2, 330 + s2Ease);
+
+      // Quote Card Box for PKK Bava's Vision
+      const qAlpha = clamp01((localT - 0.5) / 0.8);
       ctx.save();
-      ctx.translate(W / 2, 415);
+      ctx.globalAlpha = alpha2 * qAlpha;
+      ctx.fillStyle = 'rgba(10, 17, 32, 0.82)';
+      drawRoundedRect(ctx, 56, 470, W - 112, 390, 26);
+      ctx.fill();
+      ctx.strokeStyle = '#EED074';
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, 56, 470, W - 112, 390, 26);
+      ctx.stroke();
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 24px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('തീരദേശത്തിന്റെ കണ്ണീരിലേക്ക്', W / 2, 545);
+      ctx.fillText('പി.കെ.കെ. ബാവ (PKK Bava) കരുണയോടെ നോക്കി...', W / 2, 592);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('"അനാഥ മക്കൾക്ക് അഭയവും അറിവും നൽകുന്ന', W / 2, 680);
+      ctx.fillText('ഒരു വിജ്ഞാന സാമ്രാജ്യം ഈ തീരത്ത്', W / 2, 725);
+      ctx.fillText('ഉയർന്നുവരണം!"', W / 2, 770);
+      ctx.restore();
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '700 20px Montserrat, sans-serif';
+      ctx.fillText('THE VISION THAT CHANGED KAPPAD FOREVER', W / 2, 980);
+      ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // SCENE 3 (10.8s - 16.8s): 1986 Birth of Ainul Huda & Khazi Kunhi Hassan Musliyar
+    // ------------------------------------------------------------------------
+    if (elapsedSec >= 10.8 && elapsedSec < 17.0) {
+      const localT = elapsedSec - 10.8;
+      const alpha3 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 16.2 ? 1 - clamp01((elapsedSec - 16.2) / 0.8) : 1);
+      const p3 = clamp01(localT / 6.0);
+      ctx.save();
+      ctx.globalAlpha = alpha3;
+      if (gatewayImg) {
+        drawCoverImage(ctx, gatewayImg, W, H, 1.04 + p3 * 0.1, 0, 10 - p3 * 22);
+      }
+      const grad3 = ctx.createLinearGradient(0, 0, 0, H);
+      grad3.addColorStop(0, 'rgba(7, 14, 30, 0.88)');
+      grad3.addColorStop(0.5, 'rgba(10, 17, 32, 0.56)');
+      grad3.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
+      ctx.fillStyle = grad3;
+      ctx.fillRect(0, 0, W, H);
+
+      const s3Ease = (1 - easeOutCubic(localT / 1.0)) * 24;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#EED074';
+      ctx.font = '900 58px Montserrat, sans-serif';
+      ctx.fillText('1986', W / 2, 265 + s3Ease);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദയുടെ ഉദയം', W / 2, 330 + s3Ease);
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ', W / 2, 860 - s3Ease * 0.4);
+      ctx.fillText('ആത്മീയ നേതൃത്വത്തിൽ ശിലാസ്ഥാപനം', W / 2, 905 - s3Ease * 0.4);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ചെറിയൊരു ഷെഡ്ഡിൽ നിന്നും അറിവിന്റെ മഹാ കവാടത്തിലേക്ക്', W / 2, 975 - s3Ease * 0.4);
+      ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // SCENE 4 (16.2s - 22.0s): 40 Golden Years, 12 Institutions & 350+ Hasani Scholars
+    // ------------------------------------------------------------------------
+    if (elapsedSec >= 16.2 && elapsedSec < 22.2) {
+      const localT = elapsedSec - 16.2;
+      const alpha4 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 21.3 ? 1 - clamp01((elapsedSec - 21.3) / 0.9) : 1);
+      const p4 = clamp01(localT / 5.8);
+      ctx.save();
+      ctx.globalAlpha = alpha4;
+      if (campusImg) {
+        drawCoverImage(ctx, campusImg, W, H, 1.12 - p4 * 0.08, 16 - p4 * 32, 0);
+      }
+      const grad4 = ctx.createLinearGradient(0, 0, 0, H);
+      grad4.addColorStop(0, 'rgba(7, 14, 30, 0.86)');
+      grad4.addColorStop(0.5, 'rgba(10, 17, 32, 0.62)');
+      grad4.addColorStop(1, 'rgba(7, 14, 30, 0.95)');
+      ctx.fillStyle = grad4;
+      ctx.fillRect(0, 0, W, H);
+
+      // Zooming 40 Emblem Crest
+      const crestScale = 0.72 + easeOutCubic(localT / 0.85) * 0.28;
+      ctx.save();
+      ctx.translate(W / 2, 360);
       ctx.scale(crestScale, crestScale);
       ctx.beginPath();
-      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.arc(0, 0, 92, 0, Math.PI * 2);
       ctx.fillStyle = '#0A1120';
       ctx.fill();
       ctx.lineWidth = 5;
@@ -1674,41 +1787,44 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '900 72px Montserrat, sans-serif';
-      ctx.fillText('40', 0, 24);
+      ctx.font = '900 76px Montserrat, sans-serif';
+      ctx.fillText('40', 0, 26);
       ctx.restore();
 
-      const slide2 = (1 - easeOutCubic(localT / 0.85)) * 24;
+      const slide4 = (1 - easeOutCubic(localT / 0.95)) * 24;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('1986 – 2026 • RUBY JUBILEE', W / 2, 555 + slide2);
+      ctx.fillText('1986 – 2026  •  FOUR DECADES OF GRACE', W / 2, 510 + slide4);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 38px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 620 + slide2);
+      ctx.fillText('40 സുവർണ്ണ വർഷങ്ങൾ', W / 2, 578 + slide4);
 
       ctx.fillStyle = '#EED074';
       ctx.font = '700 26px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ജാമിഅ: ഐനുൽ ഹുദാ • ഹസനി സനദ് ദാനം', W / 2, 675 + slide2);
+      ctx.fillText('12 മഹാ പ്രസ്ഥാനങ്ങൾ • 350+ ഹസനി പണ്ഡിതർ', W / 2, 640 + slide4);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 30px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1020 - slide2 * 0.4);
+      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഇനി നമ്മളും ഒത്തുചേരുന്നു കാപ്പാടിന്റെ തിരുമുറ്റത്ത്...', W / 2, 985 - slide4 * 0.3);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '700 24px Montserrat, sans-serif';
+      ctx.fillText('DECEMBER 24, 25, 26, 2026', W / 2, 1040 - slide4 * 0.3);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 3 (4.4s - 9.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാടേക്ക് !"
+    // SCENE 5 (21.3s - 30.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാട്ടേക്ക് !"
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 4.4) {
-      const localT = elapsedSec - 4.4;
-      const enterAlpha = clamp01(localT / 0.55);
+    if (elapsedSec >= 21.3) {
+      const localT = elapsedSec - 21.3;
+      const enterAlpha = clamp01(localT / 0.65);
 
       ctx.save();
       ctx.globalAlpha = enterAlpha;
 
-      // Rich Final Card Backdrop
       const finGrad = ctx.createLinearGradient(0, 0, 0, H);
       if (isIvory) {
         finGrad.addColorStop(0, '#FFFDF7');
@@ -1722,16 +1838,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = finGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Center Golden Radial Aura
       const aura = ctx.createRadialGradient(W / 2, 470, 20, W / 2, 470, 380);
       aura.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.2)' : 'rgba(238, 208, 116, 0.26)');
       aura.addColorStop(1, 'transparent');
       ctx.fillStyle = aura;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle Animated Golden Sparkles around frame
-      for (let i = 0; i < 16; i++) {
-        const angle = (i / 16) * Math.PI * 2 + elapsedSec * 0.45;
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * Math.PI * 2 + elapsedSec * 0.45;
         const rad = 240 + (i % 3) * 55;
         const sx = W / 2 + Math.cos(angle) * rad;
         const sy = 480 + Math.sin(angle) * rad;
@@ -1741,7 +1855,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fill();
       }
 
-      // Ornamental Double Gold Frame
       ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
       ctx.lineWidth = 4;
       drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 30);
@@ -1752,7 +1865,6 @@ document.addEventListener('DOMContentLoaded', () => {
       drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 24);
       ctx.stroke();
 
-      // Top Header
       ctx.textAlign = 'center';
       ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
       ctx.font = '800 18px Montserrat, sans-serif';
@@ -1766,13 +1878,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.font = '700 15px Montserrat, sans-serif';
       ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 162);
 
-      // Animated User Portrait Reveal (zoom-in ease)
-      const picScale = 0.78 + easeOutCubic(localT / 0.85) * 0.22;
+      // Animated User Portrait Reveal
+      const picScale = 0.78 + easeOutCubic(localT / 0.9) * 0.22;
       const cx = W / 2;
       const cy = 430;
       const radius = 175 * picScale;
 
-      // Rotating dashed outer orbit ring
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(elapsedSec * 0.35);
@@ -1784,13 +1895,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
       ctx.restore();
 
-      // Solid inner gold ring
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
       ctx.fillStyle = isIvory ? '#B48B28' : '#EED074';
       ctx.fill();
 
-      // Circular portrait clip
       if (portraitImg) {
         ctx.save();
         ctx.beginPath();
@@ -1801,7 +1910,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
       }
 
-      // Pop-in "40" Badge on portrait
       const badgePop = easeOutCubic((localT - 0.35) / 0.45);
       if (badgePop > 0) {
         ctx.save();
@@ -1821,9 +1929,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
       }
 
-      // User Nameplate Pill Slides Up
-      const plateSlide = (1 - easeOutCubic((localT - 0.4) / 0.65)) * 35;
-      const plateAlpha = clamp01((localT - 0.3) / 0.5);
+      // User Nameplate Pill
+      const plateSlide = (1 - easeOutCubic((localT - 0.45) / 0.65)) * 35;
+      const plateAlpha = clamp01((localT - 0.35) / 0.5);
       ctx.save();
       ctx.globalAlpha = enterAlpha * plateAlpha;
       const plateW = 580;
@@ -1850,18 +1958,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ctx.restore();
 
-      // GRAND FINALE: "ഞാനും കാപ്പാടേക്ക് !" (Rises Heroically at End)
-      const heroT = clamp01((localT - 0.95) / 0.75);
+      // GRAND FINALE: "ഞാനും കാപ്പാട്ടേക്ക് !"
+      const heroT = clamp01((localT - 1.0) / 0.8);
       const heroEase = easeOutCubic(heroT);
       const heroScale = 0.8 + heroEase * 0.2;
-      const pulse = localT > 1.7 ? 1 + Math.sin((localT - 1.7) * 4.5) * 0.025 : 1;
+      const pulse = localT > 1.8 ? 1 + Math.sin((localT - 1.8) * 4.2) * 0.025 : 1;
 
       ctx.save();
       ctx.globalAlpha = enterAlpha * heroEase;
       ctx.translate(W / 2, 920);
       ctx.scale(heroScale * pulse, heroScale * pulse);
 
-      // Gold Glow Strip Behind Main Slogan
       ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.14)';
       drawRoundedRect(ctx, -310, -78, 620, 134, 24);
       ctx.fill();
@@ -1870,17 +1977,17 @@ document.addEventListener('DOMContentLoaded', () => {
       drawRoundedRect(ctx, -310, -78, 620, 134, 24);
       ctx.stroke();
 
-      ctx.fillStyle = isIvory ? '#EED074' : '#EED074';
+      ctx.fillStyle = '#EED074';
       ctx.font = '800 54px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഞാനും കാപ്പാടേക്ക് !', 0, 2);
+      ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', 0, 2);
 
-      ctx.fillStyle = isIvory ? '#FFFFFF' : '#FFFFFF';
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
       ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളനത്തിലേക്ക് സ്വാഗതം', 0, 38);
       ctx.restore();
 
       // Bottom Event Date Bar
-      const footAlpha = clamp01((localT - 1.1) / 0.6);
+      const footAlpha = clamp01((localT - 1.2) / 0.6);
       ctx.save();
       ctx.globalAlpha = enterAlpha * footAlpha;
       ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(255, 255, 255, 0.08)';
@@ -1936,13 +2043,14 @@ document.addEventListener('DOMContentLoaded', () => {
       campVideoPlayer.removeAttribute('src');
     }
     if (campVideoStatusBadge) {
-      campVideoStatusBadge.textContent = '🎬 "ഞാനും കാപ്പാടേക്ക് !" വീഡിയോ തയ്യാറാക്കുന്നു... (9 സെക്കന്റ്)';
+      campVideoStatusBadge.textContent = '🎬 "ഞാനും കാപ്പാട്ടേക്ക് !" 30 സെക്കന്റ് വീഡിയോ തയ്യാറാക്കുന്നു...';
     }
 
-    // Load scene images concurrently
-    const [coastImg, campusImg, portraitImg] = await Promise.all([
-      loadImageAsset('assets/kappad-maritime-panorama.jpg'),
-      loadImageAsset('assets/campus-courtyard.jpg'),
+    // Load all 4 scene images concurrently using ASSET_PREFIX (works from / or /campaign/)
+    const [coastImg, gatewayImg, campusImg, portraitImg] = await Promise.all([
+      loadImageAsset(`${ASSET_PREFIX}assets/kappad-maritime-panorama.jpg`),
+      loadImageAsset(`${ASSET_PREFIX}assets/campus-entrance.jpg`),
+      loadImageAsset(`${ASSET_PREFIX}assets/campus-courtyard.jpg`),
       loadImageAsset(croppedPhotoDataUrl)
     ]);
 
@@ -1954,7 +2062,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isIvory = selectedTheme === 'ivory';
     const includeAudio = campVideoAudioToggle ? campVideoAudioToggle.checked : true;
 
-    // Optional Theme Song Audio Track Mixed into Stream
+    const TOTAL_DURATION_SEC = 30.0;
+
     let audioCtx = null;
     let audioSrc = null;
     let combinedStream = null;
@@ -1971,24 +2080,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (audioCtx.state === 'suspended') {
               await audioCtx.resume();
             }
-            const resp = await fetch('assets/theme-song.m4a');
+            const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
             const arrBuf = await resp.arrayBuffer();
             const audioBuf = await audioCtx.decodeAudioData(arrBuf);
             const dest = audioCtx.createMediaStreamDestination();
             audioSrc = audioCtx.createBufferSource();
             audioSrc.buffer = audioBuf;
+            audioSrc.loop = true;
 
             const gain = audioCtx.createGain();
             gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.5);
-            gain.gain.setValueAtTime(0.85, audioCtx.currentTime + 8.1);
-            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 9.0);
+            gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.7);
+            gain.gain.setValueAtTime(0.85, audioCtx.currentTime + TOTAL_DURATION_SEC - 1.5);
+            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + TOTAL_DURATION_SEC);
 
             audioSrc.connect(gain);
             gain.connect(dest);
-            // Also play gently so user hears the video soundtrack while creating
             const monitorGain = audioCtx.createGain();
-            monitorGain.gain.value = 0.25;
+            monitorGain.gain.value = 0.22;
             gain.connect(monitorGain);
             monitorGain.connect(audioCtx.destination);
 
@@ -2017,7 +2126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         recorder = new MediaRecorder(combinedStream, {
           mimeType,
-          videoBitsPerSecond: 2600000
+          videoBitsPerSecond: 2400000
         });
         recorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
@@ -2027,7 +2136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         recorder.start(250);
         if (audioSrc) {
-          audioSrc.start(0, 0, 9.1);
+          audioSrc.start(0, 0, TOTAL_DURATION_SEC + 0.2);
         }
       } catch (recErr) {
         recorder = null;
@@ -2035,7 +2144,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const TOTAL_DURATION_SEC = 9.0;
     const startTime = performance.now();
 
     await new Promise((resolveAnim) => {
@@ -2043,7 +2151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const elapsedSec = Math.min(TOTAL_DURATION_SEC, (now - startTime) / 1000);
         const pct = Math.min(100, Math.round((elapsedSec / TOTAL_DURATION_SEC) * 100));
 
-        renderVideoFrame(ctx, W, H, elapsedSec, { coastImg, campusImg, portraitImg }, {
+        renderVideoFrame(ctx, W, H, elapsedSec, { coastImg, gatewayImg, campusImg, portraitImg }, {
           nameVal,
           placeVal,
           isIvory
@@ -2051,11 +2159,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
         if (campVideoProgressText) {
-          let label = 'Preparing 1498 Coastline...';
-          if (elapsedSec >= 2.2 && elapsedSec < 4.5) label = 'Ainul Huda 40th Heritage...';
-          else if (elapsedSec >= 4.5 && elapsedSec < 6.4) label = 'Adding Your Portrait & Name...';
-          else if (elapsedSec >= 6.4) label = 'Finale: "ഞാനും കാപ്പാടേക്ക് !"...';
-          campVideoProgressText.textContent = `${pct}% • ${label}`;
+          const secShown = Math.floor(elapsedSec);
+          let label = '1498 കാപ്പാട് കടൽത്തീര ചരിത്രം...';
+          if (elapsedSec >= 5.2 && elapsedSec < 10.8) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവയുടെ സ്വപ്നം...';
+          else if (elapsedSec >= 10.8 && elapsedSec < 16.2) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ & ഉദയം...';
+          else if (elapsedSec >= 16.2 && elapsedSec < 21.3) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
+          else if (elapsedSec >= 21.3) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
+          campVideoProgressText.textContent = `${pct}% (${secShown}s / 30s) • ${label}`;
         }
 
         if (elapsedSec < TOTAL_DURATION_SEC) {
@@ -2092,15 +2202,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (campVideoCanvas) campVideoCanvas.style.display = 'none';
       if (campVideoDownloadLabel) {
-        campVideoDownloadLabel.textContent = `DOWNLOAD VIDEO (.${generatedVideoExt.toUpperCase()})`;
+        campVideoDownloadLabel.textContent = `DOWNLOAD 30s VIDEO (.${generatedVideoExt.toUpperCase()})`;
       }
       if (campVideoStatusBadge) {
-        campVideoStatusBadge.textContent = '✨ നിങ്ങളുടെ "ഞാനും കാപ്പാടേക്ക് !" വീഡിയോ തയ്യാറായി!';
+        campVideoStatusBadge.textContent = '✨ നിങ്ങളുടെ 30 സെക്കന്റ് "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!';
       }
       if (campVideoActions) campVideoActions.style.display = 'flex';
     } else {
       if (campVideoStatusBadge) {
-        campVideoStatusBadge.textContent = '🎬 ലൈവ് ആനിമേഷൻ പ്രിവ്യൂ പൂർത്തിയായി!';
+        campVideoStatusBadge.textContent = '🎬 30 സെക്കന്റ് ലൈവ് പ്രിവ്യൂ പൂർത്തിയായി!';
       }
       if (campVideoActions) campVideoActions.style.display = 'flex';
     }
@@ -2136,7 +2246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/^-|-$/g, '') || 'status-video';
       const a = document.createElement('a');
       a.href = generatedVideoUrl;
-      a.download = `njanum-kappadekku-${safeName}.${generatedVideoExt}`;
+      a.download = `njanum-kappattekk-${safeName}.${generatedVideoExt}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2145,15 +2255,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (campVideoShareBtn) {
     campVideoShareBtn.addEventListener('click', async () => {
-      const shareText = `*ഞാനും കാപ്പാടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nനിങ്ങളുടെ ഫോട്ടോയും പേരും ചേർത്ത് സ്റ്റാറ്റസ് വീഡിയോയും പോസ്റ്ററും നിർമ്മിക്കൂ:\n${window.location.href.split('#')[0]}#photo-campaign`;
+      const shareUrl = getDirectCampaignShareUrl();
+      const shareText = `*ഞാനും കാപ്പാട്ടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nഈ ഒറ്റ ലിങ്കിൽ കയറി നിങ്ങളുടെ ഫോട്ടോയും പേരും ചേർത്ത് 30 സെക്കന്റ് സ്റ്റാറ്റസ് വീഡിയോയും പോസ്റ്ററും നിർമ്മിക്കൂ:\n${shareUrl}`;
 
       if (navigator.share && generatedVideoBlob) {
         try {
           const mime = generatedVideoBlob.type || (generatedVideoExt === 'mp4' ? 'video/mp4' : 'video/webm');
-          const file = new File([generatedVideoBlob], `njanum-kappadekku.${generatedVideoExt}`, { type: mime });
+          const file = new File([generatedVideoBlob], `njanum-kappattekk.${generatedVideoExt}`, { type: mime });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: 'ഞാനും കാപ്പാടേക്ക് ! • Status Video',
+              title: 'ഞാനും കാപ്പാട്ടേക്ക് ! • 30s Status Video',
               text: shareText,
               files: [file]
             });
