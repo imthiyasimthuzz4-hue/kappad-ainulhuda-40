@@ -53,7 +53,7 @@ html {
   font-size: 16px;
   background-color: var(--navy-darkest);
   color: var(--text-light);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -63,7 +63,7 @@ body {
   color: var(--text-light);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -5558,10 +5558,18 @@ body,
   color: #F8FAFC !important;
 }
 
-/* Keep global wireframe sketch overlays hidden behind student/campus photos, while enabling rich filled Maritime Coastal Ships in #coastal & .sea-canvas */
-#globalOceanAmbient,
-.kappad-coastal-ambient,
-.grand-caravel-vessel,
+/* Re-enable Ambient Background Ships cleanly across open Navy spaces without blocking cards/photos */
+.kappad-coastal-ambient {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.coastal-sky-canvas,
+.ambient-sea-horizon,
 .coastal-ambient-sun,
 .ambient-sunbeam-rays,
 .ambient-seagulls-layer,
@@ -5569,6 +5577,186 @@ body,
 .coastal-ambient-waves,
 .vintage-film-grain {
   display: none !important;
+}
+
+.main-wrapper,
+.hero-parallax-section,
+.coastal-section,
+.milestones-section,
+.institutions-section,
+.campus-showcase-section,
+.conference-section,
+.graduates-section,
+.souvenir-section,
+.schedule-section,
+.reach-section,
+.wishes-section,
+.site-footer {
+  background: transparent !important;
+  background-color: transparent !important;
+  position: relative;
+  z-index: 2;
+}
+
+.coastal-section,
+.graduates-section,
+.schedule-section,
+.wishes-section {
+  background: rgba(13, 22, 40, 0.72) !important;
+}
+
+.grand-caravel-vessel {
+  display: block !important;
+  z-index: 1 !important;
+  opacity: 0.42 !important;
+}
+
+.flagship-caravel {
+  width: 175px !important;
+  height: 138px !important;
+  bottom: 20% !important;
+}
+
+.zamorin-dhow {
+  width: 140px !important;
+  height: 112px !important;
+  bottom: 48% !important;
+}
+
+.distant-caravel {
+  width: 108px !important;
+  height: 86px !important;
+  bottom: 74% !important;
+}
+
+/* Mobile Drawer Scrollability Fix (All 11 links accessible on iPhone/Android) */
+.drawer-panel {
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding: 1.4rem 1.25rem 2.4rem !important;
+  touch-action: pan-y !important;
+}
+
+.drawer-header {
+  flex-shrink: 0 !important;
+  margin-bottom: 1rem !important;
+}
+
+.drawer-links {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  min-height: 0 !important;
+  padding-right: 0.2rem;
+  padding-bottom: 1rem !important;
+}
+
+.drawer-footer {
+  flex-shrink: 0 !important;
+  padding-top: 1rem !important;
+}
+
+/* Mobile Responsive Alignment Fixes (Maritime Row, Souvenir Book, Map, Medium Background Ships) */
+@media (max-width: 768px) {
+  .flagship-caravel {
+    width: 112px !important;
+    height: 88px !important;
+    bottom: 17% !important;
+    opacity: 0.46 !important;
+  }
+
+  .zamorin-dhow {
+    width: 92px !important;
+    height: 74px !important;
+    bottom: 47% !important;
+    opacity: 0.4 !important;
+  }
+
+  .distant-caravel {
+    width: 74px !important;
+    height: 60px !important;
+    bottom: 75% !important;
+    opacity: 0.35 !important;
+  }
+
+  .maritime-meta-row {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    padding: 1.2rem 1.1rem !important;
+    text-align: left !important;
+  }
+
+  .maritime-badge-item {
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+  }
+
+  .m-icon {
+    font-size: 1.7rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .souvenir-showcase-card {
+    padding: 1.25rem 1rem 1.4rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .souvenir-price-ribbon {
+    position: static !important;
+    align-self: flex-end !important;
+    margin-bottom: 0.9rem !important;
+    padding: 0.38rem 0.85rem !important;
+  }
+
+  .souvenir-book-mockup {
+    width: 184px !important;
+    height: 248px !important;
+    margin: 0.25rem auto 1.6rem !important;
+    transform: translateX(-5px) !important;
+  }
+
+  .souvenir-highlights {
+    width: 100% !important;
+  }
+
+  .souvenir-highlights li {
+    align-items: flex-start !important;
+    text-align: left !important;
+    font-size: 0.88rem !important;
+  }
+
+  .campus-address-card {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 1.25rem 1rem !important;
+    gap: 0.9rem !important;
+  }
+
+  .campus-address-card .addr-details h4,
+  .campus-address-card .addr-details p {
+    text-align: center !important;
+  }
+
+  .venue-map-embed-card {
+    margin-top: 1.25rem !important;
+  }
+
+  .venue-map-header {
+    padding: 0.75rem 1rem !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .venue-map-embed-card iframe {
+    height: 245px !important;
+  }
 }
 
 /* Re-enable clean atmospheric backdrop inside #coastal only */

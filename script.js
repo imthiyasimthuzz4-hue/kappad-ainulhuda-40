@@ -173,15 +173,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let isAutoScrolling = false;
   let autoScrollRaf = null;
+  let virtualScrollY = 0;
+  let lastFrameTime = 0;
+  let touchStartY = null;
 
-  // Calculate constant smooth velocity mapping total page height to song duration
-  function computeConstantScrollSpeed() {
-    const scrollDistance = document.documentElement.scrollHeight - window.innerHeight;
+  // Calculate constant smooth velocity mapping total page height to song duration (px per second)
+  function computeConstantScrollSpeedPerSec() {
+    const scrollDistance = Math.max(1000, document.documentElement.scrollHeight - window.innerHeight);
     const duration = (bgThemeAudio && bgThemeAudio.duration && !isNaN(bgThemeAudio.duration) && bgThemeAudio.duration > 20)
       ? bgThemeAudio.duration
       : 72; // default duration ~72s
-    const calculated = scrollDistance / (duration * 60); // px per frame @ 60fps
-    return Math.max(1.8, Math.min(3.2, calculated));
+    const pxPerSec = scrollDistance / duration;
+    return Math.max(95, Math.min(185, pxPerSec));
   }
 
   // Sync audio playhead with scroll progress
@@ -189,7 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!bgThemeAudio || !bgThemeAudio.duration || isNaN(bgThemeAudio.duration)) return;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (maxScroll <= 0) return;
-    const fraction = Math.min(1, Math.max(0, window.pageYOffset / maxScroll));
+    const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const fraction = Math.min(1, Math.max(0, currentY / maxScroll));
     const targetTime = fraction * bgThemeAudio.duration;
     if (Math.abs(bgThemeAudio.currentTime - targetTime) > 3.0) {
       bgThemeAudio.currentTime = targetTime;
@@ -200,23 +204,40 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isAutoScrolling) return;
     isAutoScrolling = true;
 
+    // Disable CSS smooth-scroll during rAF loop (essential for iOS Safari / WebKit!)
+    document.documentElement.style.scrollBehavior = 'auto';
+    virtualScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    lastFrameTime = performance.now();
+
     if (cinematicToggleBtn) cinematicToggleBtn.classList.add('active');
     if (autoScrollStatusText) autoScrollStatusText.textContent = '2X AUTO TOUR ACTIVE';
     if (heroAutoTourBtn) heroAutoTourBtn.classList.add('active');
 
-    function step() {
+    function step(now) {
       if (!isAutoScrolling) return;
 
-      // Silky smooth constant scroll speed without any jitter or beat rumble
-      const speed = computeConstantScrollSpeed();
-      window.scrollBy(0, speed);
-      updateVoyagerProgress();
+      const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
 
-      // Check if reached page bottom
-      if ((window.innerHeight + window.pageYOffset) >= document.body.offsetHeight - 8) {
+      const pxPerSec = computeConstantScrollSpeedPerSec();
+      virtualScrollY += pxPerSec * dt;
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (virtualScrollY >= maxScroll - 4) {
+        window.scrollTo({ top: maxScroll, left: 0, behavior: 'instant' });
+        updateVoyagerProgress();
         stopAutoScroll();
         return;
       }
+
+      const nextTop = Math.round(virtualScrollY);
+      try {
+        window.scrollTo({ top: nextTop, left: 0, behavior: 'instant' });
+      } catch (err) {
+        window.scrollTo(0, nextTop);
+      }
+      updateVoyagerProgress();
+
       autoScrollRaf = requestAnimationFrame(step);
     }
 
@@ -226,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function stopAutoScroll() {
     isAutoScrolling = false;
     if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+    document.documentElement.style.scrollBehavior = '';
     if (cinematicToggleBtn) cinematicToggleBtn.classList.remove('active');
     if (autoScrollStatusText) autoScrollStatusText.textContent = '2X AUTO TOUR ▶';
     if (heroAutoTourBtn) heroAutoTourBtn.classList.remove('active');
@@ -251,17 +273,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Gracefully pause auto-scroll if user manually scrolls with wheel or touch
+  // Gracefully pause auto-scroll if user intentionally scrolls with wheel or vertical swipe
   window.addEventListener('wheel', (e) => {
     if (isAutoScrolling && Math.abs(e.deltaY) > 25) {
       stopAutoScroll();
     }
   }, { passive: true });
 
-  window.addEventListener('touchmove', () => {
-    if (isAutoScrolling) {
-      stopAutoScroll();
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length) {
+      touchStartY = e.touches[0].clientY;
     }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (isAutoScrolling && touchStartY !== null && e.touches && e.touches.length) {
+      if (Math.abs(e.touches[0].clientY - touchStartY) > 18) {
+        stopAutoScroll();
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    touchStartY = null;
   }, { passive: true });
 
   /* ==========================================================================
@@ -291,6 +325,14 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileDrawer.classList.remove('open');
     document.body.style.overflow = '';
   };
+
+  // Preserve smooth touch scrolling inside mobile drawer links on iOS Safari
+  const drawerPanelEl = mobileDrawer ? mobileDrawer.querySelector('.drawer-panel') : null;
+  if (drawerPanelEl) {
+    drawerPanelEl.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+    }, { passive: true });
+  }
 
   if (menuToggle) menuToggle.addEventListener('click', openDrawer);
   if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
