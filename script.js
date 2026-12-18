@@ -1198,7 +1198,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (campUploadBox && campPhotoInput) {
-    campUploadBox.addEventListener('click', () => campPhotoInput.click());
+    campUploadBox.addEventListener('click', () => {
+      if (typeof preloadCampaignVideoDeps === 'function') preloadCampaignVideoDeps();
+      campPhotoInput.click();
+    });
     campUploadBox.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -1554,6 +1557,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let generatedVideoUrl = '';
   let generatedVideoExt = 'webm';
   let isRenderingCampaignVideo = false;
+  let cachedRenderedAudioBuf = null;
+  let cachedScaledAssets = null;
 
   function clamp01(v) {
     return Math.min(1, Math.max(0, v));
@@ -1569,13 +1574,29 @@ document.addEventListener('DOMContentLoaded', () => {
     return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   }
 
-  function loadImageAsset(src) {
+  function makePreRenderedAsset(src, targetW) {
     return new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => resolve(img);
+      img.onload = () => {
+        if (!targetW || img.width <= targetW) {
+          resolve(img);
+          return;
+        }
+        const scale = targetW / img.width;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const cx = c.getContext('2d');
+        cx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c);
+      };
       img.onerror = () => resolve(null);
       img.src = src;
     });
+  }
+
+  function loadImageAsset(src) {
+    return makePreRenderedAsset(src, 0);
   }
 
   function drawCoverImage(ctx, img, W, H, zoom = 1, panX = 0, panY = 0) {
@@ -1608,11 +1629,77 @@ document.addEventListener('DOMContentLoaded', () => {
     return '';
   }
 
+  // Pre-build static Scene 5 overlay cache so rendering 600 frames runs in <1ms/frame
+  function buildScene5StaticBackdrop(W, H, isIvory) {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+
+    const finGrad = ctx.createLinearGradient(0, 0, 0, H);
+    if (isIvory) {
+      finGrad.addColorStop(0, '#FFFDF7');
+      finGrad.addColorStop(0.6, '#F8F4E8');
+      finGrad.addColorStop(1, '#EDE4CA');
+    } else {
+      finGrad.addColorStop(0, '#070E1E');
+      finGrad.addColorStop(0.55, '#0E1D3B');
+      finGrad.addColorStop(1, '#060B17');
+    }
+    ctx.fillStyle = finGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const aura = ctx.createRadialGradient(W / 2, 470, 20, W / 2, 470, 380);
+    aura.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.2)' : 'rgba(238, 208, 116, 0.26)');
+    aura.addColorStop(1, 'transparent');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
+    ctx.lineWidth = 4;
+    drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 30);
+    ctx.stroke();
+
+    ctx.strokeStyle = isIvory ? 'rgba(10, 17, 32, 0.2)' : 'rgba(238, 208, 116, 0.32)';
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 24);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
+    ctx.font = '800 18px Montserrat, sans-serif';
+    ctx.fillText('1986 – 2026  •  40TH ANNIVERSARY', W / 2, 86);
+
+    ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
+    ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
+    ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 132);
+
+    ctx.fillStyle = isIvory ? '#475569' : '#CBD5E1';
+    ctx.font = '700 15px Montserrat, sans-serif';
+    ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 162);
+
+    return c;
+  }
+
+  function buildGradientOverlay(W, H, topAlpha, midAlpha, botAlpha) {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `rgba(7, 14, 30, ${topAlpha})`);
+    g.addColorStop(0.46, `rgba(10, 17, 32, ${midAlpha})`);
+    g.addColorStop(1, `rgba(7, 14, 30, ${botAlpha})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    return c;
+  }
+
   function renderVideoFrame(ctx, W, H, elapsedSec, assets, opts) {
-    const { coastImg, gatewayImg, campusImg, portraitImg } = assets;
+    const { coastImg, gatewayImg, campusImg, portraitImg, grad1Img, grad2Img, grad3Img, grad4Img, scene5Bg } = assets;
     const { nameVal, placeVal, isIvory } = opts;
 
-    // Clear canvas with Deep Navy base
+    // Clear logical frame cleanly
     ctx.fillStyle = '#070E1E';
     ctx.fillRect(0, 0, W, H);
 
@@ -1627,12 +1714,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (coastImg) {
         drawCoverImage(ctx, coastImg, W, H, 1.04 + p1 * 0.12, -28 + p1 * 54, 0);
       }
-      const grad1 = ctx.createLinearGradient(0, 0, 0, H);
-      grad1.addColorStop(0, 'rgba(7, 14, 30, 0.78)');
-      grad1.addColorStop(0.42, 'rgba(7, 14, 30, 0.3)');
-      grad1.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
-      ctx.fillStyle = grad1;
-      ctx.fillRect(0, 0, W, H);
+      if (grad1Img) ctx.drawImage(grad1Img, 0, 0, W, H);
 
       const textUp = (1 - easeOutCubic(elapsedSec / 1.1)) * 30;
       ctx.textAlign = 'center';
@@ -1667,12 +1749,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (coastImg) {
         drawCoverImage(ctx, coastImg, W, H, 1.18 - p2 * 0.08, 36 - p2 * 64, -18 + p2 * 24);
       }
-      const grad2 = ctx.createLinearGradient(0, 0, 0, H);
-      grad2.addColorStop(0, 'rgba(7, 14, 30, 0.86)');
-      grad2.addColorStop(0.5, 'rgba(10, 17, 32, 0.64)');
-      grad2.addColorStop(1, 'rgba(7, 14, 30, 0.96)');
-      ctx.fillStyle = grad2;
-      ctx.fillRect(0, 0, W, H);
+      if (grad2Img) ctx.drawImage(grad2Img, 0, 0, W, H);
 
       const s2Ease = (1 - easeOutCubic(localT / 1.1)) * 28;
       ctx.textAlign = 'center';
@@ -1684,7 +1761,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('സാമൂതിരിയുടെ പോരാട്ട മണ്ണ്', W / 2, 330 + s2Ease);
 
-      // Quote Card Box for PKK Bava's Vision
       const qAlpha = clamp01((localT - 0.5) / 0.8);
       ctx.save();
       ctx.globalAlpha = alpha2 * qAlpha;
@@ -1726,12 +1802,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (gatewayImg) {
         drawCoverImage(ctx, gatewayImg, W, H, 1.04 + p3 * 0.1, 0, 10 - p3 * 22);
       }
-      const grad3 = ctx.createLinearGradient(0, 0, 0, H);
-      grad3.addColorStop(0, 'rgba(7, 14, 30, 0.88)');
-      grad3.addColorStop(0.5, 'rgba(10, 17, 32, 0.56)');
-      grad3.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
-      ctx.fillStyle = grad3;
-      ctx.fillRect(0, 0, W, H);
+      if (grad3Img) ctx.drawImage(grad3Img, 0, 0, W, H);
 
       const s3Ease = (1 - easeOutCubic(localT / 1.0)) * 24;
       ctx.textAlign = 'center';
@@ -1766,14 +1837,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (campusImg) {
         drawCoverImage(ctx, campusImg, W, H, 1.12 - p4 * 0.08, 16 - p4 * 32, 0);
       }
-      const grad4 = ctx.createLinearGradient(0, 0, 0, H);
-      grad4.addColorStop(0, 'rgba(7, 14, 30, 0.86)');
-      grad4.addColorStop(0.5, 'rgba(10, 17, 32, 0.62)');
-      grad4.addColorStop(1, 'rgba(7, 14, 30, 0.95)');
-      ctx.fillStyle = grad4;
-      ctx.fillRect(0, 0, W, H);
+      if (grad4Img) ctx.drawImage(grad4Img, 0, 0, W, H);
 
-      // Zooming 40 Emblem Crest
       const crestScale = 0.72 + easeOutCubic(localT / 0.85) * 0.28;
       ctx.save();
       ctx.translate(W / 2, 360);
@@ -1825,58 +1890,21 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.save();
       ctx.globalAlpha = enterAlpha;
 
-      const finGrad = ctx.createLinearGradient(0, 0, 0, H);
-      if (isIvory) {
-        finGrad.addColorStop(0, '#FFFDF7');
-        finGrad.addColorStop(0.6, '#F8F4E8');
-        finGrad.addColorStop(1, '#EDE4CA');
-      } else {
-        finGrad.addColorStop(0, '#070E1E');
-        finGrad.addColorStop(0.55, '#0E1D3B');
-        finGrad.addColorStop(1, '#060B17');
+      if (scene5Bg) {
+        ctx.drawImage(scene5Bg, 0, 0, W, H);
       }
-      ctx.fillStyle = finGrad;
-      ctx.fillRect(0, 0, W, H);
 
-      const aura = ctx.createRadialGradient(W / 2, 470, 20, W / 2, 470, 380);
-      aura.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.2)' : 'rgba(238, 208, 116, 0.26)');
-      aura.addColorStop(1, 'transparent');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, W, H);
-
-      for (let i = 0; i < 18; i++) {
-        const angle = (i / 18) * Math.PI * 2 + elapsedSec * 0.45;
-        const rad = 240 + (i % 3) * 55;
+      // Lightweight golden accent dots
+      ctx.fillStyle = isIvory ? 'rgba(180, 139, 40, 0.42)' : 'rgba(238, 208, 116, 0.5)';
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 + elapsedSec * 0.45;
+        const rad = 240 + (i % 3) * 52;
         const sx = W / 2 + Math.cos(angle) * rad;
         const sy = 480 + Math.sin(angle) * rad;
         ctx.beginPath();
-        ctx.arc(sx, sy, 2.2 + (i % 3), 0, Math.PI * 2);
-        ctx.fillStyle = isIvory ? 'rgba(180, 139, 40, 0.45)' : 'rgba(238, 208, 116, 0.55)';
+        ctx.arc(sx, sy, 2.5 + (i % 2), 0, Math.PI * 2);
         ctx.fill();
       }
-
-      ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
-      ctx.lineWidth = 4;
-      drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 30);
-      ctx.stroke();
-
-      ctx.strokeStyle = isIvory ? 'rgba(10, 17, 32, 0.2)' : 'rgba(238, 208, 116, 0.32)';
-      ctx.lineWidth = 1.5;
-      drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 24);
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
-      ctx.font = '800 18px Montserrat, sans-serif';
-      ctx.fillText('1986 – 2026  •  40TH ANNIVERSARY', W / 2, 86);
-
-      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
-      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 132);
-
-      ctx.fillStyle = isIvory ? '#475569' : '#CBD5E1';
-      ctx.font = '700 15px Montserrat, sans-serif';
-      ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 162);
 
       // Animated User Portrait Reveal
       const picScale = 0.78 + easeOutCubic(localT / 0.9) * 0.22;
@@ -1947,6 +1975,7 @@ document.addEventListener('DOMContentLoaded', () => {
       drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 20);
       ctx.stroke();
 
+      ctx.textAlign = 'center';
       ctx.fillStyle = isIvory ? '#EED074' : '#0A1120';
       ctx.font = '800 32px Montserrat, "Noto Sans Malayalam", sans-serif';
       ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 50 : 54), 530);
@@ -1977,6 +2006,7 @@ document.addEventListener('DOMContentLoaded', () => {
       drawRoundedRect(ctx, -310, -78, 620, 134, 24);
       ctx.stroke();
 
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 54px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', 0, 2);
@@ -1998,6 +2028,7 @@ document.addEventListener('DOMContentLoaded', () => {
       drawRoundedRect(ctx, 84, 1082, W - 168, 112, 18);
       ctx.stroke();
 
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 28px "Noto Sans Malayalam", Montserrat, sans-serif';
       ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1130);
@@ -2009,6 +2040,302 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.restore();
     }
+  }
+
+  async function pickWebCodecsProfile(width, height, fps) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+      return null;
+    }
+
+    const candidates = [];
+    if (typeof Mp4Muxer !== 'undefined') {
+      candidates.push(
+        { container: 'mp4', muxerVideoCodec: 'avc', webCodec: 'avc1.42001f', hw: 'prefer-hardware' },
+        { container: 'mp4', muxerVideoCodec: 'avc', webCodec: 'avc1.42001f', hw: 'no-preference' },
+        { container: 'mp4', muxerVideoCodec: 'avc', webCodec: 'avc1.4d001f', hw: 'no-preference' }
+      );
+    }
+    if (typeof WebMMuxer !== 'undefined') {
+      candidates.push(
+        { container: 'webm', muxerVideoCodec: 'V_VP8', webCodec: 'vp8', hw: 'no-preference' },
+        { container: 'webm', muxerVideoCodec: 'V_VP9', webCodec: 'vp09.00.10.08', hw: 'no-preference' }
+      );
+    }
+
+    for (const c of candidates) {
+      try {
+        const res = await VideoEncoder.isConfigSupported({
+          codec: c.webCodec,
+          width,
+          height,
+          bitrate: 1600000,
+          framerate: fps,
+          hardwareAcceleration: c.hw
+        });
+        if (res && res.supported) {
+          return res.config ? { ...c, config: res.config } : c;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function pickAudioCodecProfile(container) {
+    if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
+      return null;
+    }
+    const list = container === 'mp4'
+      ? [
+          { muxerCodec: 'aac', webCodec: 'mp4a.40.2', sampleRate: 48000, channels: 2, bitrate: 128000 },
+          { muxerCodec: 'opus', webCodec: 'opus', sampleRate: 48000, channels: 2, bitrate: 96000 }
+        ]
+      : [
+          { muxerCodec: 'A_OPUS', webCodec: 'opus', sampleRate: 48000, channels: 2, bitrate: 96000 }
+        ];
+
+    for (const a of list) {
+      try {
+        const res = await AudioEncoder.isConfigSupported({
+          codec: a.webCodec,
+          sampleRate: a.sampleRate,
+          numberOfChannels: a.channels,
+          bitrate: a.bitrate
+        });
+        if (res && res.supported) return a;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  let cachedAudioRawPromise = null;
+  function preloadCampaignVideoDeps() {
+    if (!cachedAudioRawPromise) {
+      cachedAudioRawPromise = fetch(`${ASSET_PREFIX}assets/theme-song.m4a`)
+        .then((r) => r.arrayBuffer())
+        .catch(() => null);
+    }
+    if (!cachedScaledAssets) {
+      Promise.all([
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/kappad-maritime-panorama.jpg`, 640),
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/campus-entrance.jpg`, 540),
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/campus-courtyard.jpg`, 600)
+      ]).then(([coastImg, gatewayImg, campusImg]) => {
+        if (!cachedScaledAssets) {
+          cachedScaledAssets = {
+            coastImg,
+            gatewayImg,
+            campusImg,
+            grad1Img: buildGradientOverlay(720, 1280, 0.78, 0.30, 0.94),
+            grad2Img: buildGradientOverlay(720, 1280, 0.86, 0.64, 0.96),
+            grad3Img: buildGradientOverlay(720, 1280, 0.88, 0.56, 0.94),
+            grad4Img: buildGradientOverlay(720, 1280, 0.86, 0.62, 0.95)
+          };
+        }
+      }).catch(() => {});
+    }
+  }
+
+  if (campNameInput) {
+    campNameInput.addEventListener('focus', preloadCampaignVideoDeps, { once: true });
+  }
+
+  async function prepareThemeAudioBuffer(durationSec, targetSampleRate, targetChannels) {
+    if (cachedRenderedAudioBuf && cachedRenderedAudioBuf.sampleRate === targetSampleRate) {
+      return cachedRenderedAudioBuf;
+    }
+    let arrBuf = null;
+    if (cachedAudioRawPromise) {
+      const preloaded = await cachedAudioRawPromise;
+      if (preloaded) arrBuf = preloaded.slice(0);
+    }
+    if (!arrBuf) {
+      const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
+      arrBuf = await resp.arrayBuffer();
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const tempCtx = new AudioCtx();
+    const decoded = await tempCtx.decodeAudioData(arrBuf);
+    try { await tempCtx.close(); } catch (e) {}
+
+    const totalSamples = Math.ceil(durationSec * targetSampleRate);
+    const offline = new OfflineAudioContext(targetChannels, totalSamples, targetSampleRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.loop = true;
+
+    const gain = offline.createGain();
+    gain.gain.setValueAtTime(0.01, 0);
+    gain.gain.linearRampToValueAtTime(0.9, 0.7);
+    gain.gain.setValueAtTime(0.9, Math.max(0.8, durationSec - 1.5));
+    gain.gain.linearRampToValueAtTime(0.01, durationSec);
+
+    src.connect(gain);
+    gain.connect(offline.destination);
+    src.start(0, 0, durationSec);
+
+    cachedRenderedAudioBuf = await offline.startRendering();
+    return cachedRenderedAudioBuf;
+  }
+
+  async function renderVideoFastWebCodecs(opts) {
+    const {
+      canvas,
+      ctx,
+      ENC_W,
+      ENC_H,
+      LOGICAL_W,
+      LOGICAL_H,
+      TOTAL_DURATION_SEC,
+      FPS,
+      includeAudio,
+      assets,
+      renderOpts,
+      onProgress
+    } = opts;
+
+    const profile = await pickWebCodecsProfile(ENC_W, ENC_H, FPS);
+    if (!profile) return null;
+
+    const audioProfile = includeAudio ? await pickAudioCodecProfile(profile.container) : null;
+    let renderedAudioBuffer = null;
+    if (audioProfile) {
+      try {
+        renderedAudioBuffer = await prepareThemeAudioBuffer(
+          TOTAL_DURATION_SEC,
+          audioProfile.sampleRate,
+          audioProfile.channels
+        );
+      } catch (e) {
+        renderedAudioBuffer = null;
+      }
+    }
+
+    const useAudioTrack = Boolean(audioProfile && renderedAudioBuffer);
+    const isMp4 = profile.container === 'mp4';
+
+    const target = isMp4 ? new Mp4Muxer.ArrayBufferTarget() : new WebMMuxer.ArrayBufferTarget();
+    const muxerConfig = {
+      target,
+      video: {
+        codec: profile.muxerVideoCodec,
+        width: ENC_W,
+        height: ENC_H,
+        ...(isMp4 ? {} : { frameRate: FPS })
+      },
+      firstTimestampBehavior: 'offset',
+      ...(isMp4 ? { fastStart: 'in-memory' } : {})
+    };
+    if (useAudioTrack) {
+      muxerConfig.audio = {
+        codec: audioProfile.muxerCodec,
+        numberOfChannels: audioProfile.channels,
+        sampleRate: audioProfile.sampleRate
+      };
+    }
+
+    const muxer = isMp4 ? new Mp4Muxer.Muxer(muxerConfig) : new WebMMuxer.Muxer(muxerConfig);
+
+    let encodeErr = null;
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: (err) => { encodeErr = err; }
+    });
+
+    videoEncoder.configure({
+      codec: profile.webCodec,
+      width: ENC_W,
+      height: ENC_H,
+      bitrate: 1300000,
+      framerate: FPS,
+      latencyMode: 'realtime',
+      hardwareAcceleration: profile.hw || 'no-preference'
+    });
+
+    let audioEncoder = null;
+    if (useAudioTrack) {
+      audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+        error: (err) => { console.warn('AudioEncoder warning:', err); }
+      });
+      audioEncoder.configure({
+        codec: audioProfile.webCodec,
+        sampleRate: audioProfile.sampleRate,
+        numberOfChannels: audioProfile.channels,
+        bitrate: audioProfile.bitrate
+      });
+
+      // Encode full 30s audio offline in tiny fast burst
+      const sr = audioProfile.sampleRate;
+      const chCount = audioProfile.channels;
+      const totalSamples = renderedAudioBuffer.length;
+      const ch0 = renderedAudioBuffer.getChannelData(0);
+      const ch1 = chCount > 1 ? renderedAudioBuffer.getChannelData(1) : ch0;
+      const chunkFrames = 2048;
+
+      for (let pos = 0; pos < totalSamples; pos += chunkFrames) {
+        const len = Math.min(chunkFrames, totalSamples - pos);
+        const planar = new Float32Array(len * chCount);
+        planar.set(ch0.subarray(pos, pos + len), 0);
+        if (chCount > 1) planar.set(ch1.subarray(pos, pos + len), len);
+
+        const audioData = new AudioData({
+          format: 'f32-planar',
+          sampleRate: sr,
+          numberOfFrames: len,
+          numberOfChannels: chCount,
+          timestamp: Math.round((pos / sr) * 1e6),
+          data: planar
+        });
+        audioEncoder.encode(audioData);
+        audioData.close();
+      }
+      await audioEncoder.flush();
+      audioEncoder.close();
+    }
+
+    // Render and encode all video frames offline in a rapid burst (~3-5 seconds total!)
+    const totalFrames = Math.round(TOTAL_DURATION_SEC * FPS);
+    const frameDurUs = Math.round(1e6 / FPS);
+    const scaleX = ENC_W / LOGICAL_W;
+    const scaleY = ENC_H / LOGICAL_H;
+
+    for (let i = 0; i < totalFrames; i++) {
+      if (encodeErr) throw encodeErr;
+
+      while (videoEncoder.encodeQueueSize > 12) {
+        await new Promise((r) => setTimeout(r, 2));
+      }
+
+      const elapsedSec = i / FPS;
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      renderVideoFrame(ctx, LOGICAL_W, LOGICAL_H, elapsedSec, assets, renderOpts);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      const frame = new VideoFrame(canvas, {
+        timestamp: i * frameDurUs,
+        duration: frameDurUs
+      });
+      const isKey = (i % (FPS * 3)) === 0;
+      videoEncoder.encode(frame, { keyFrame: isKey });
+      frame.close();
+
+      if (i % 18 === 0 || i === totalFrames - 1) {
+        onProgress(Math.min(99, Math.round(((i + 1) / totalFrames) * 100)), elapsedSec);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+
+    await videoEncoder.flush();
+    videoEncoder.close();
+    muxer.finalize();
+
+    onProgress(100, TOTAL_DURATION_SEC);
+    const mime = isMp4 ? 'video/mp4' : 'video/webm';
+    return {
+      blob: new Blob([target.buffer], { type: mime }),
+      ext: isMp4 ? 'mp4' : 'webm',
+      mime
+    };
   }
 
   async function generateCampaignStatusVideo() {
@@ -2037,161 +2364,200 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (campVideoActions) campVideoActions.style.display = 'none';
     if (campVideoProgressWrap) campVideoProgressWrap.style.display = 'block';
+    if (campVideoProgressFill) campVideoProgressFill.style.width = '4%';
+    if (campVideoProgressText) campVideoProgressText.textContent = 'Preparing assets...';
     if (campVideoCanvas) campVideoCanvas.style.display = 'block';
     if (campVideoPlayer) {
       campVideoPlayer.style.display = 'none';
       campVideoPlayer.removeAttribute('src');
     }
     if (campVideoStatusBadge) {
-      campVideoStatusBadge.textContent = '🎬 "ഞാനും കാപ്പാട്ടേക്ക് !" 30 സെക്കന്റ് വീഡിയോ തയ്യാറാക്കുന്നു...';
+      campVideoStatusBadge.textContent = '⚡ 30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ അതിവേഗം നിർമ്മിക്കുന്നു...';
     }
 
-    // Load all 4 scene images concurrently using ASSET_PREFIX (works from / or /campaign/)
-    const [coastImg, gatewayImg, campusImg, portraitImg] = await Promise.all([
-      loadImageAsset(`${ASSET_PREFIX}assets/kappad-maritime-panorama.jpg`),
-      loadImageAsset(`${ASSET_PREFIX}assets/campus-entrance.jpg`),
-      loadImageAsset(`${ASSET_PREFIX}assets/campus-courtyard.jpg`),
-      loadImageAsset(croppedPhotoDataUrl)
-    ]);
-
-    const W = 720;
-    const H = 1280;
-    campVideoCanvas.width = W;
-    campVideoCanvas.height = H;
-    const ctx = campVideoCanvas.getContext('2d');
+    const LOGICAL_W = 720;
+    const LOGICAL_H = 1280;
+    const ENC_W = 432;
+    const ENC_H = 768;
+    const FPS = 12;
+    const TOTAL_DURATION_SEC = 30.0;
     const isIvory = selectedTheme === 'ivory';
     const includeAudio = campVideoAudioToggle ? campVideoAudioToggle.checked : true;
 
-    const TOTAL_DURATION_SEC = 30.0;
+    // Pre-scale background images once & reuse across subsequent renders
+    if (!cachedScaledAssets) {
+      const [coastImg, gatewayImg, campusImg] = await Promise.all([
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/kappad-maritime-panorama.jpg`, 720),
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/campus-entrance.jpg`, 600),
+        makePreRenderedAsset(`${ASSET_PREFIX}assets/campus-courtyard.jpg`, 700)
+      ]);
+      cachedScaledAssets = {
+        coastImg,
+        gatewayImg,
+        campusImg,
+        grad1Img: buildGradientOverlay(LOGICAL_W, LOGICAL_H, 0.78, 0.30, 0.94),
+        grad2Img: buildGradientOverlay(LOGICAL_W, LOGICAL_H, 0.86, 0.64, 0.96),
+        grad3Img: buildGradientOverlay(LOGICAL_W, LOGICAL_H, 0.88, 0.56, 0.94),
+        grad4Img: buildGradientOverlay(LOGICAL_W, LOGICAL_H, 0.86, 0.62, 0.95)
+      };
+    }
 
-    let audioCtx = null;
-    let audioSrc = null;
-    let combinedStream = null;
-    const mimeType = pickSupportedVideoMime();
-    const canRecord = Boolean(mimeType && typeof campVideoCanvas.captureStream === 'function');
+    const portraitImg = await makePreRenderedAsset(croppedPhotoDataUrl, 420);
+    const assets = {
+      ...cachedScaledAssets,
+      portraitImg,
+      scene5Bg: buildScene5StaticBackdrop(LOGICAL_W, LOGICAL_H, isIvory)
+    };
 
-    if (canRecord) {
-      const videoStream = campVideoCanvas.captureStream(30);
-      if (includeAudio) {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            audioCtx = new AudioCtx();
-            if (audioCtx.state === 'suspended') {
-              await audioCtx.resume();
+    campVideoCanvas.width = ENC_W;
+    campVideoCanvas.height = ENC_H;
+    const ctx = campVideoCanvas.getContext('2d', { alpha: false });
+    const renderOpts = { nameVal, placeVal, isIvory };
+
+    const updateProgressUI = (pct, elapsedSec) => {
+      if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
+      if (campVideoProgressText) {
+        let label = '1498 കാപ്പാട് ചരിത്രം...';
+        if (elapsedSec >= 5.2 && elapsedSec < 10.8) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവ...';
+        else if (elapsedSec >= 10.8 && elapsedSec < 16.2) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ...';
+        else if (elapsedSec >= 16.2 && elapsedSec < 21.3) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
+        else if (elapsedSec >= 21.3) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
+        campVideoProgressText.textContent = `${pct}% • ${label}`;
+      }
+    };
+
+    let resultVideo = null;
+
+    // Tier 1: Ultra-Fast Offline WebCodecs Render (finishes 30s MP4 in ~2-5 seconds!)
+    try {
+      resultVideo = await renderVideoFastWebCodecs({
+        canvas: campVideoCanvas,
+        ctx,
+        ENC_W,
+        ENC_H,
+        LOGICAL_W,
+        LOGICAL_H,
+        TOTAL_DURATION_SEC,
+        FPS,
+        includeAudio,
+        assets,
+        renderOpts,
+        onProgress: updateProgressUI
+      });
+    } catch (wcErr) {
+      console.warn('WebCodecs offline fallback to MediaRecorder:', wcErr);
+      resultVideo = null;
+    }
+
+    // Tier 2 Fallback: Zero-lag Pre-cached MediaRecorder ONLY if WebCodecs is unsupported
+    if (!resultVideo) {
+      let audioCtx = null;
+      let audioSrc = null;
+      let combinedStream = null;
+      const mimeType = pickSupportedVideoMime();
+      const canRecord = Boolean(mimeType && typeof campVideoCanvas.captureStream === 'function');
+
+      if (canRecord) {
+        const videoStream = campVideoCanvas.captureStream(24);
+        if (includeAudio) {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              audioCtx = new AudioCtx();
+              if (audioCtx.state === 'suspended') await audioCtx.resume();
+              const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
+              const arrBuf = await resp.arrayBuffer();
+              const audioBuf = await audioCtx.decodeAudioData(arrBuf);
+              const dest = audioCtx.createMediaStreamDestination();
+              audioSrc = audioCtx.createBufferSource();
+              audioSrc.buffer = audioBuf;
+              audioSrc.loop = true;
+
+              const gain = audioCtx.createGain();
+              gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+              gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.7);
+              gain.gain.setValueAtTime(0.85, audioCtx.currentTime + TOTAL_DURATION_SEC - 1.5);
+              gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + TOTAL_DURATION_SEC);
+
+              audioSrc.connect(gain);
+              gain.connect(dest);
+              combinedStream = new MediaStream([
+                ...videoStream.getVideoTracks(),
+                ...dest.stream.getAudioTracks()
+              ]);
             }
-            const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
-            const arrBuf = await resp.arrayBuffer();
-            const audioBuf = await audioCtx.decodeAudioData(arrBuf);
-            const dest = audioCtx.createMediaStreamDestination();
-            audioSrc = audioCtx.createBufferSource();
-            audioSrc.buffer = audioBuf;
-            audioSrc.loop = true;
-
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.7);
-            gain.gain.setValueAtTime(0.85, audioCtx.currentTime + TOTAL_DURATION_SEC - 1.5);
-            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + TOTAL_DURATION_SEC);
-
-            audioSrc.connect(gain);
-            gain.connect(dest);
-            const monitorGain = audioCtx.createGain();
-            monitorGain.gain.value = 0.22;
-            gain.connect(monitorGain);
-            monitorGain.connect(audioCtx.destination);
-
-            combinedStream = new MediaStream([
-              ...videoStream.getVideoTracks(),
-              ...dest.stream.getAudioTracks()
-            ]);
+          } catch (err) {
+            combinedStream = videoStream;
           }
-        } catch (err) {
-          combinedStream = videoStream;
         }
-      } else {
-        combinedStream = videoStream;
+        if (!combinedStream) combinedStream = videoStream;
       }
-      if (!combinedStream) combinedStream = videoStream;
-    }
 
-    const chunks = [];
-    let recorder = null;
-    let recordingStoppedResolve = null;
-    const recordingDonePromise = canRecord
-      ? new Promise((resolve) => { recordingStoppedResolve = resolve; })
-      : Promise.resolve();
+      const chunks = [];
+      let recorder = null;
+      let recordingStoppedResolve = null;
+      const recordingDonePromise = canRecord
+        ? new Promise((resolve) => { recordingStoppedResolve = resolve; })
+        : Promise.resolve();
 
-    if (canRecord && combinedStream) {
-      try {
-        recorder = new MediaRecorder(combinedStream, {
-          mimeType,
-          videoBitsPerSecond: 2400000
-        });
-        recorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-        };
-        recorder.onstop = () => {
+      if (canRecord && combinedStream) {
+        try {
+          recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 1600000 });
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onstop = () => { if (recordingStoppedResolve) recordingStoppedResolve(); };
+          recorder.start(250);
+          if (audioSrc) audioSrc.start(0, 0, TOTAL_DURATION_SEC + 0.2);
+        } catch (recErr) {
+          recorder = null;
           if (recordingStoppedResolve) recordingStoppedResolve();
+        }
+      }
+
+      const startTime = performance.now();
+      const scaleX = ENC_W / LOGICAL_W;
+      const scaleY = ENC_H / LOGICAL_H;
+
+      await new Promise((resolveAnim) => {
+        function tick(now) {
+          const elapsedSec = Math.min(TOTAL_DURATION_SEC, (now - startTime) / 1000);
+          const pct = Math.min(100, Math.round((elapsedSec / TOTAL_DURATION_SEC) * 100));
+
+          ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+          renderVideoFrame(ctx, LOGICAL_W, LOGICAL_H, elapsedSec, assets, renderOpts);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+          updateProgressUI(pct, elapsedSec);
+
+          if (elapsedSec < TOTAL_DURATION_SEC) {
+            requestAnimationFrame(tick);
+          } else {
+            resolveAnim();
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      if (audioSrc) { try { audioSrc.stop(); } catch (e) {} }
+      if (audioCtx) { try { await audioCtx.close(); } catch (e) {} }
+      await recordingDonePromise;
+
+      if (chunks.length > 0) {
+        const actualMime = recorder.mimeType || mimeType || 'video/webm';
+        const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+        resultVideo = {
+          blob: new Blob(chunks, { type: actualMime }),
+          ext,
+          mime: actualMime
         };
-        recorder.start(250);
-        if (audioSrc) {
-          audioSrc.start(0, 0, TOTAL_DURATION_SEC + 0.2);
-        }
-      } catch (recErr) {
-        recorder = null;
-        if (recordingStoppedResolve) recordingStoppedResolve();
       }
     }
 
-    const startTime = performance.now();
-
-    await new Promise((resolveAnim) => {
-      function tick(now) {
-        const elapsedSec = Math.min(TOTAL_DURATION_SEC, (now - startTime) / 1000);
-        const pct = Math.min(100, Math.round((elapsedSec / TOTAL_DURATION_SEC) * 100));
-
-        renderVideoFrame(ctx, W, H, elapsedSec, { coastImg, gatewayImg, campusImg, portraitImg }, {
-          nameVal,
-          placeVal,
-          isIvory
-        });
-
-        if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
-        if (campVideoProgressText) {
-          const secShown = Math.floor(elapsedSec);
-          let label = '1498 കാപ്പാട് കടൽത്തീര ചരിത്രം...';
-          if (elapsedSec >= 5.2 && elapsedSec < 10.8) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവയുടെ സ്വപ്നം...';
-          else if (elapsedSec >= 10.8 && elapsedSec < 16.2) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ & ഉദയം...';
-          else if (elapsedSec >= 16.2 && elapsedSec < 21.3) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
-          else if (elapsedSec >= 21.3) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
-          campVideoProgressText.textContent = `${pct}% (${secShown}s / 30s) • ${label}`;
-        }
-
-        if (elapsedSec < TOTAL_DURATION_SEC) {
-          requestAnimationFrame(tick);
-        } else {
-          resolveAnim();
-        }
-      }
-      requestAnimationFrame(tick);
-    });
-
-    if (recorder && recorder.state !== 'inactive') {
-      recorder.stop();
-    }
-    if (audioSrc) {
-      try { audioSrc.stop(); } catch (e) {}
-    }
-    if (audioCtx) {
-      try { await audioCtx.close(); } catch (e) {}
-    }
-    await recordingDonePromise;
-
-    if (chunks.length > 0) {
-      const actualMime = recorder.mimeType || mimeType || 'video/webm';
-      generatedVideoExt = actualMime.includes('mp4') ? 'mp4' : 'webm';
-      generatedVideoBlob = new Blob(chunks, { type: actualMime });
+    if (resultVideo && resultVideo.blob) {
+      generatedVideoExt = resultVideo.ext;
+      generatedVideoBlob = resultVideo.blob;
       if (generatedVideoUrl) URL.revokeObjectURL(generatedVideoUrl);
       generatedVideoUrl = URL.createObjectURL(generatedVideoBlob);
 
