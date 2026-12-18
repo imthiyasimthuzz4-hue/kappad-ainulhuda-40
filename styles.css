@@ -5574,94 +5574,211 @@ body,
 /* Re-enable clean atmospheric backdrop inside #coastal only */
 #coastal .coastal-backdrop {
   display: block !important;
-  opacity: 0.9 !important;
+  opacity: 0.45 !important;
 }
 
-.coastal-bg-ship {
+/* ==========================================================================
+   PHOTOREALISTIC UPGRADES (HERO, MARITIME PANORAMA, 3D SOUVENIR BOOK, MAP)
+   ========================================================================== */
+#hero .parallax-sky {
+  background: #0A1120 !important;
+  overflow: hidden;
+}
+
+#hero .parallax-sky::before {
+  content: "";
   position: absolute;
-  top: 12%;
-  left: -15%;
-  width: 240px;
-  height: 130px;
+  inset: -2%;
+  background: url("assets/campus-courtyard.jpg") center 42% / cover no-repeat;
+  opacity: 0.16;
+  filter: blur(2px) contrast(1.08);
   pointer-events: none;
-  animation: coastalBgCruise 42s linear infinite;
 }
 
-@keyframes coastalBgCruise {
-  0% { transform: translateX(-10vw) translateY(0px); opacity: 0; }
-  8% { opacity: 0.9; }
-  92% { opacity: 0.9; }
-  100% { transform: translateX(115vw) translateY(-6px); opacity: 0; }
-}
-
-/* Maritime Panorama Canvas Upgrades */
-.sea-canvas {
-  background: linear-gradient(180deg, #071024 0%, #0B1B3A 46%, #0D3559 76%, #09172E 100%) !important;
-  height: 310px !important;
-}
-
-.sea-moon-glow {
+#hero .parallax-sky::after {
+  content: "";
   position: absolute;
-  top: 14%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 110px;
-  height: 110px;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, rgba(10, 17, 32, 0.58) 0%, rgba(10, 17, 32, 0.94) 72%, #0A1120 100%);
+  pointer-events: none;
+}
+
+/* Photorealistic Maritime Panorama Diorama */
+.sea-canvas-photoreal {
+  position: relative;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  max-height: 520px;
+  width: 100%;
+  background: #070E1E !important;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(238, 208, 116, 0.35) !important;
+}
+
+.kappad-panorama-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  display: block;
+  transform-origin: center center;
+  animation: kappadOceanKenBurns 28s ease-in-out infinite alternate;
+  filter: contrast(1.04) saturate(1.06);
+}
+
+@keyframes kappadOceanKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.065) translate3d(-0.8%, -0.5%, 0); }
+}
+
+.sea-photoreal-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 17, 32, 0.18) 0%,
+    transparent 35%,
+    transparent 68%,
+    rgba(10, 17, 32, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+.sea-photoreal-shimmer {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: 18%;
+  height: 28%;
+  background: radial-gradient(ellipse at 32% 50%, rgba(255, 224, 150, 0.11) 0%, transparent 65%);
+  animation: kappadWaterShimmer 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes kappadWaterShimmer {
+  0% { transform: translateX(-3%) scaleY(0.95); opacity: 0.65; }
+  100% { transform: translateX(3%) scaleY(1.06); opacity: 1; }
+}
+
+.sea-caption-pill {
+  position: absolute;
+  bottom: 16px;
+  left: 18px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(10, 17, 32, 0.84);
+  border: 1px solid rgba(238, 208, 116, 0.55);
+  color: #EED074 !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.sea-cap-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 248, 225, 0.92) 0%, rgba(238, 208, 116, 0.42) 38%, transparent 72%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.sea-water-shimmer {
-  position: absolute;
-  top: 49%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 160px;
-  height: 95px;
-  background: radial-gradient(ellipse at top, rgba(238, 208, 116, 0.28) 0%, transparent 72%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.sailing-vessel {
-  top: 16% !important;
-  width: 215px !important;
-  height: 145px !important;
-  z-index: 4 !important;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55)) !important;
-}
-
-.sailing-vessel-far {
-  top: 23% !important;
-  width: 120px !important;
-  height: 82px !important;
-  z-index: 3 !important;
-  opacity: 0.85;
-  animation: shipVoyageFar 38s linear infinite !important;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)) !important;
-}
-
-@keyframes shipVoyageFar {
-  0% { left: 88%; transform: scaleX(-1) translateY(0px); }
-  50% { left: 38%; transform: scaleX(-1) translateY(-4px); }
-  100% { left: -14%; transform: scaleX(-1) translateY(0px); }
+  background: #EED074;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
-  .sea-canvas {
-    height: 245px !important;
+  .sea-canvas-photoreal {
+    aspect-ratio: 16 / 10;
   }
-  .sailing-vessel {
-    width: 165px !important;
-    height: 115px !important;
-    top: 18% !important;
+  .sea-caption-pill {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    font-size: 0.62rem;
+    padding: 0.35rem 0.7rem;
+    justify-content: center;
   }
-  .sailing-vessel-far {
-    width: 95px !important;
-    height: 66px !important;
-  }
+}
+
+/* Tactile Physical 3D Hardcover Souvenir Book Mockup */
+.souvenir-book-mockup {
+  perspective: 900px;
+  border-radius: 6px 14px 14px 6px !important;
+  box-shadow:
+    6px 6px 0 -1px #EFE9DC,
+    7px 7px 0 0 #B6AD9B,
+    11px 11px 0 -1px #E4DDD0,
+    12px 12px 0 0 #9E9481,
+    16px 22px 34px rgba(10, 17, 32, 0.45) !important;
+}
+
+.souvenir-book-mockup::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  right: 34px;
+  width: 14px;
+  height: 20px;
+  background: linear-gradient(180deg, #B48B28 0%, #EED074 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+  z-index: -1;
+}
+
+.souvenir-book-mockup .book-spine {
+  box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.65), inset 3px 0 5px rgba(255, 255, 255, 0.12) !important;
+}
+
+.souvenir-book-mockup .book-cover {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, transparent 45%, rgba(0, 0, 0, 0.32) 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 5px),
+    #111A2E !important;
+  box-shadow: inset 0 0 0 6px #111A2E, inset 0 0 0 7px rgba(238, 208, 116, 0.38) !important;
+}
+
+/* Interactive Venue Google Map Container */
+.venue-map-embed-card {
+  margin-top: 1.75rem;
+  background: #121C32;
+  border: 1.5px solid rgba(238, 208, 116, 0.45);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.venue-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.35rem;
+  background: #0A1120;
+  border-bottom: 1px solid rgba(238, 208, 116, 0.28);
+}
+
+.map-pin-badge {
+  color: #EED074;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.map-coord-text {
+  color: #CBD5E1;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.venue-map-embed-card iframe {
+  width: 100%;
+  height: 310px;
+  border: 0;
+  display: block;
+  filter: contrast(1.03);
 }
 
 /* 3. Section Headings on Dark Canvas (#FFFFFF Titles + Soft Light Gold #EED074 Malayalam) */
