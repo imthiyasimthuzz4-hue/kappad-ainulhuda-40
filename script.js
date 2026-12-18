@@ -1059,7 +1059,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cropCancelFooterBtn = document.getElementById('cropCancelFooterBtn');
   const cropConfirmBtn = document.getElementById('cropConfirmBtn');
 
-  let selectedTheme = 'navy';
+  let selectedTheme = 'ivory';
   let croppedPhotoDataUrl = '';
   let generatedPosterDataUrl = '';
 
@@ -1287,6 +1287,66 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.closePath();
   }
 
+  function drawCurvedTextOnArc(ctx, text, fontStr, fillStyle, cx, cy, radius, startAngleOffset = 0, spanScale = 1.0) {
+    // Render intact Malayalam ligatures offscreen first, then sample vertical strips along circular arc
+    const tmp = document.createElement('canvas');
+    const tctx = tmp.getContext('2d');
+    tctx.font = fontStr;
+    const metrics = tctx.measureText(text);
+    const padX = 24;
+    const textW = Math.max(40, Math.ceil(metrics.width));
+    const canvasW = textW + padX * 2;
+    const canvasH = 120;
+    tmp.width = canvasW;
+    tmp.height = canvasH;
+    tctx.font = fontStr;
+    tctx.fillStyle = fillStyle;
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.fillText(text, canvasW / 2, canvasH / 2);
+
+    const totalArc = (textW / radius) * spanScale;
+    const startAngle = -Math.PI / 2 - totalArc / 2 + startAngleOffset;
+    const stepPx = 2;
+
+    for (let sx = padX; sx < canvasW - padX; sx += stepPx) {
+      const frac = (sx + stepPx * 0.5 - padX) / textW;
+      const angle = startAngle + frac * totalArc;
+      const px = cx + Math.cos(angle) * radius;
+      const py = cy + Math.sin(angle) * radius;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.drawImage(tmp, sx, 0, stepPx + 0.6, canvasH, -stepPx * 0.5, -canvasH * 0.5, stepPx + 0.6, canvasH);
+      ctx.restore();
+    }
+  }
+
+  function drawArchPath(ctx, cx, arcY, halfW, bottomY) {
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, bottomY);
+    ctx.lineTo(cx - halfW, arcY);
+    ctx.arc(cx, arcY, halfW, Math.PI, 0, false);
+    ctx.lineTo(cx + halfW, bottomY);
+    ctx.closePath();
+  }
+
+  function drawSineRibbon(ctx, x1, x2, yBase, amp, cycles, strokeStyle, lineWidth) {
+    ctx.beginPath();
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = x1 + (x2 - x1) * t;
+      const y = yBase + Math.sin(t * Math.PI * 2 * cycles) * amp;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
   function renderCampaignPoster(incrementCounter = false) {
     if (!campResultCanvas || !croppedPhotoDataUrl) return;
     const nameVal = (campNameInput ? campNameInput.value.trim() : '') || 'Well-Wisher';
@@ -1299,157 +1359,289 @@ document.addEventListener('DOMContentLoaded', () => {
       campResultCanvas.width = W;
       campResultCanvas.height = H;
       const ctx = campResultCanvas.getContext('2d');
-      const isIvory = selectedTheme === 'ivory';
+      const isNavyMode = selectedTheme === 'navy';
 
-      // 1. Background Canvas
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      if (isIvory) {
-        bgGrad.addColorStop(0, '#FFFDF7');
-        bgGrad.addColorStop(0.55, '#F8F4E8');
-        bgGrad.addColorStop(1, '#EFE7D1');
-      } else {
-        bgGrad.addColorStop(0, '#070E1E');
-        bgGrad.addColorStop(0.55, '#0D1B36');
-        bgGrad.addColorStop(1, '#060B17');
-      }
-      ctx.fillStyle = bgGrad;
+      // Theme Colors matched to uploaded Reference Model (default Cream Arch) + Navy option
+      const bgColor = isNavyMode ? '#0A1120' : '#F4EFE4';
+      const darkInk = isNavyMode ? '#F8FAFC' : '#111827';
+      const mutedInk = isNavyMode ? '#CBD5E1' : '#334155';
+      const archGold = isNavyMode ? '#EED074' : '#E7BC46';
+      const crimsonBar = isNavyMode ? '#1E3A6E' : '#BA1D2C';
+      const crimsonTitle = isNavyMode ? '#EED074' : '#BA1D2C';
+      const oliveTitle = isNavyMode ? '#FFFFFF' : '#587437';
+      const waveOpacity = isNavyMode ? 0.14 : 0.08;
+
+      // 1. Background Canvas + Subtle Paper Fiber Texture
+      ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle Golden Radial Glow behind Portrait
-      const glow = ctx.createRadialGradient(W / 2, 650, 40, W / 2, 650, 460);
-      glow.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.16)' : 'rgba(238, 208, 116, 0.22)');
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      // 2. Outer Ornamental Double Border
-      ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
-      ctx.lineWidth = 6;
-      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
-      ctx.stroke();
-
-      ctx.strokeStyle = isIvory ? 'rgba(10, 17, 32, 0.22)' : 'rgba(238, 208, 116, 0.35)';
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 28);
-      ctx.stroke();
-
-      // 3. Top Heritage Crest & Institution Titles
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
-      ctx.font = '800 24px Montserrat, sans-serif';
-      ctx.fillText('1986 – 2026  •  40TH ANNIVERSARY & CONVOCATION', W / 2, 108);
-
-      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
-      ctx.font = '800 34px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 162);
-
-      ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
-      ctx.font = '700 22px Montserrat, sans-serif';
-      ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 202);
-
-      // Divider rule
-      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(220, 228);
-      ctx.lineTo(W - 220, 228);
-      ctx.stroke();
-
-      // 4. Main Proclamation Headline ("ഞാനും കാപ്പാട്ടേക്ക് !")
-      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
-      ctx.font = '800 68px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', W / 2, 315);
-
-      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
-      ctx.font = '700 24px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളന വിളംബരം', W / 2, 362);
-
-      // 5. Circular Framed User Portrait with Golden Ring
-      const cx = W / 2;
-      const cy = 625;
-      const radius = 215;
-
-      // Outer halo ring
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
-      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Inner gold ring
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-      ctx.fillStyle = isIvory ? '#B48B28' : '#EED074';
-      ctx.fill();
-
-      // Clip & draw portrait
+      // Subtle paper noise & horizontal watermark waves (like reference top/bottom texture)
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(portraitImg, cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.strokeStyle = isNavyMode ? `rgba(238, 208, 116, ${waveOpacity})` : `rgba(120, 113, 108, ${waveOpacity})`;
+      ctx.lineWidth = 1.6;
+      for (let wy = 115; wy <= 220; wy += 18) {
+        drawSineRibbon(ctx, 0, W, wy, 4, 8, ctx.strokeStyle, 1.3);
+      }
+      for (let wy = 1190; wy <= 1285; wy += 18) {
+        drawSineRibbon(ctx, 0, W, wy, 5, 9, ctx.strokeStyle, 1.5);
+      }
       ctx.restore();
 
-      // "40" Golden Crest Badge on top-right of circle
+      // 2. Top Header Bar (Left 40th Heritage Box + Right Organizers Lockup)
+      // Left 40 Years Official Box
+      ctx.save();
+      ctx.strokeStyle = isNavyMode ? 'rgba(238, 208, 116, 0.7)' : '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(72, 46, 336, 62);
+      ctx.fillStyle = isNavyMode ? '#EED074' : '#0F172A';
+      ctx.font = '800 36px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('40', 112, 89);
+
       ctx.beginPath();
-      ctx.arc(cx + 158, cy - 155, 42, 0, Math.PI * 2);
-      ctx.fillStyle = '#0A1120';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#EED074';
-      ctx.stroke();
-      ctx.fillStyle = '#EED074';
-      ctx.font = '900 30px Montserrat, sans-serif';
-      ctx.fillText('40', cx + 158, cy - 144);
-
-      // 6. User Nameplate Pill
-      const plateW = 780;
-      const plateH = placeVal ? 136 : 104;
-      const plateX = (W - plateW) / 2;
-      const plateY = 895;
-
-      ctx.fillStyle = isIvory ? '#0A1120' : '#FFFFFF';
-      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
-      ctx.fill();
-
-      ctx.strokeStyle = '#EED074';
-      ctx.lineWidth = 3;
-      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
+      ctx.moveTo(150, 46);
+      ctx.lineTo(150, 108);
       ctx.stroke();
 
-      ctx.fillStyle = isIvory ? '#EED074' : '#0A1120';
-      ctx.font = '800 42px Montserrat, "Noto Sans Malayalam", sans-serif';
-      ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 62 : 66), 710);
+      ctx.font = '800 17px Montserrat, sans-serif';
+      ctx.fillText('1986 – 2026', 238, 72);
+      ctx.font = '700 11px Montserrat, sans-serif';
+      ctx.fillStyle = mutedInk;
+      ctx.fillText('KAPPAD RUBY JUBILEE', 238, 93);
 
-      if (placeVal) {
-        ctx.fillStyle = isIvory ? '#FFFFFF' : '#1E3A6E';
-        ctx.font = '700 26px Montserrat, "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(placeVal, W / 2, plateY + 106, 710);
+      ctx.beginPath();
+      ctx.moveTo(324, 46);
+      ctx.lineTo(324, 108);
+      ctx.stroke();
+
+      ctx.fillStyle = isNavyMode ? '#EED074' : '#0F172A';
+      ctx.font = '800 13px Montserrat, sans-serif';
+      ctx.fillText('ESTD', 366, 72);
+      ctx.fillText('1986', 366, 94);
+      ctx.restore();
+
+      // Top-Right Official Malayalam Organizers Title (Dynamic measureText -> ZERO overlap)
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.font = '800 18px "Noto Sans Malayalam", sans-serif';
+      const rightLabel = 'ജാമിഅ: ഐനുൽ ഹുദാ';
+      const leftLabel = 'ഐനുൽ ഹുദാ യതീംഖാന';
+      const rightW = ctx.measureText(rightLabel).width;
+      const rightEnd = W - 70;
+      const dotX = rightEnd - rightW - 18;
+      const leftEnd = dotX - 18;
+
+      ctx.fillStyle = darkInk;
+      ctx.fillText(leftLabel, leftEnd, 84);
+
+      ctx.fillStyle = isNavyMode ? '#EED074' : '#B48B28';
+      ctx.beginPath();
+      ctx.arc(dotX, 78, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = darkInk;
+      ctx.fillText(rightLabel, rightEnd, 84);
+      ctx.restore();
+
+      // 3. Flowing Triple Side Ribbons behind Center Arch
+      const ribbonY = 448;
+      drawSineRibbon(ctx, 0, 260, ribbonY - 22, 11, 2.2, isNavyMode ? '#EED074' : '#B91C1C', 5);
+      drawSineRibbon(ctx, 0, 260, ribbonY, 11, 2.2, isNavyMode ? '#38BDF8' : '#15803D', 5);
+      drawSineRibbon(ctx, 0, 260, ribbonY + 22, 11, 2.2, isNavyMode ? '#FFFFFF' : '#0F172A', 5);
+
+      drawSineRibbon(ctx, W - 260, W, ribbonY - 22, 11, 2.2, isNavyMode ? '#EED074' : '#B91C1C', 5);
+      drawSineRibbon(ctx, W - 260, W, ribbonY, 11, 2.2, isNavyMode ? '#38BDF8' : '#15803D', 5);
+      drawSineRibbon(ctx, W - 260, W, ribbonY + 22, 11, 2.2, isNavyMode ? '#FFFFFF' : '#0F172A', 5);
+
+      // 4. Center Golden Arch Frame + Curved Malayalam Slogan + User Portrait
+      const archCX = W / 2;
+      const archCY = 415;
+      const outerR = 272;
+      const innerR = 200;
+      const archBottomY = 668;
+
+      // Golden Arch Outer Silhouette
+      drawArchPath(ctx, archCX, archCY, outerR, archBottomY);
+      ctx.fillStyle = archGold;
+      ctx.fill();
+
+      // Curved Malayalam Slogan along Top of Golden Arch ("ഞാനും കാപ്പാട്ടേക്ക് !")
+      drawCurvedTextOnArc(
+        ctx,
+        'ഞാനും കാപ്പാട്ടേക്ക് !',
+        '800 35px "Noto Sans Malayalam", sans-serif',
+        isNavyMode ? '#0A1120' : '#111827',
+        archCX,
+        archCY,
+        (outerR + innerR) / 2 + 2,
+        0,
+        1.04
+      );
+
+      // Inner Arch Background & Portrait Clip
+      ctx.save();
+      drawArchPath(ctx, archCX, archCY, innerR, archBottomY);
+      ctx.fillStyle = isNavyMode ? '#111D35' : '#FFFFFF';
+      ctx.fill();
+      ctx.clip();
+
+      const photoW = innerR * 2;
+      const photoH = archBottomY - (archCY - innerR);
+      const drawSize = Math.max(photoW, photoH);
+      ctx.drawImage(
+        portraitImg,
+        archCX - drawSize / 2,
+        archCY - innerR,
+        drawSize,
+        drawSize
+      );
+      ctx.restore();
+
+      // Thin inner trim inside photo arch
+      ctx.save();
+      drawArchPath(ctx, archCX, archCY, innerR, archBottomY);
+      ctx.strokeStyle = isNavyMode ? '#0A1120' : 'rgba(17, 24, 39, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Crisp Solid Nameplate Rectangle Directly Under Arch
+      const barW = 584;
+      const barH = placeVal ? 88 : 74;
+      const barX = (W - barW) / 2;
+      const barY = archBottomY;
+
+      ctx.fillStyle = crimsonBar;
+      ctx.fillRect(barX, barY, barW, barH);
+      if (isNavyMode) {
+        ctx.strokeStyle = '#EED074';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(barX, barY, barW, barH);
       }
 
-      // 7. Bottom Event Dates & Venue Strip
-      const footY = 1095;
-      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.14)';
-      drawRoundedRect(ctx, 110, footY, W - 220, 128, 22);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 36px Montserrat, "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(nameVal, W / 2, barY + (placeVal ? 43 : 49), barW - 40);
+
+      if (placeVal) {
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = '700 20px Montserrat, "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(placeVal, W / 2, barY + 73, barW - 40);
+      }
+
+      // 6. Dual-Column Event Title Section
+      const titleY = barY + barH + 74;
+      // Left Column (Olive/Navy): ഐനുൽ ഹുദാ / 40-ാം വാർഷികവും
+      ctx.textAlign = 'right';
+      ctx.fillStyle = oliveTitle;
+      ctx.font = '800 50px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ', 506, titleY, 420);
+      ctx.fillText('40-ാം വാർഷികവും', 506, titleY + 62, 420);
+
+      // Right Column (Crimson/Gold): ഹസനി സനദ് ദാന / സമ്മേളനവും
+      ctx.textAlign = 'left';
+      ctx.fillStyle = crimsonTitle;
+      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഹസനി സനദ് ദാന', 536, titleY - 12, 460);
+      ctx.font = '900 66px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('സമ്മേളനവും', 534, titleY + 60, 472);
+
+      // 7. Delicate Wavy Divider Across Width
+      drawSineRibbon(ctx, 72, W - 72, titleY + 104, 4.5, 14, isNavyMode ? 'rgba(238,208,116,0.55)' : '#C2745E', 2);
+
+      // 8. Bottom 3-Column Program Highlights | Circle Seal | Date & Venue
+      const rowY = titleY + 148;
+
+      // Left Info Column
+      ctx.textAlign = 'left';
+      ctx.fillStyle = darkInk;
+      ctx.font = '800 22px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('🎓  ഹസനി സനദ് ദാന', 76, rowY + 16, 330);
+      ctx.fillText('     മഹാ സമ്മേളനം', 76, rowY + 46, 330);
+
+      ctx.font = '800 21px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('📖  40-ാം വാർഷിക സുവനീർ', 76, rowY + 106, 330);
+      ctx.fillText('     & 12 സ്ഥാപന സംഗമം', 76, rowY + 136, 330);
+
+      // Center Circular Seal ("Kappad Beach Rd • Pin 673304")
+      const sealCX = 516;
+      const sealCY = rowY + 72;
+      ctx.beginPath();
+      ctx.arc(sealCX, sealCY, 74, 0, Math.PI * 2);
+      ctx.fillStyle = isNavyMode ? '#111D35' : '#FAF7F0';
       ctx.fill();
-      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.55)';
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 110, footY, W - 220, 128, 22);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isNavyMode ? '#EED074' : '#C2745E';
       ctx.stroke();
 
-      ctx.fillStyle = '#EED074';
-      ctx.font = '800 34px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, footY + 54);
+      ctx.beginPath();
+      ctx.arc(sealCX, sealCY, 66, 0, Math.PI * 2);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = isNavyMode ? 'rgba(238,208,116,0.45)' : 'rgba(194,116,94,0.45)';
+      ctx.stroke();
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 24px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് • കാപ്പാട്, കോഴിക്കോട്', W / 2, footY + 98);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = crimsonTitle;
+      ctx.font = '800 19px Montserrat, sans-serif';
+      ctx.fillText('KAPPAD', sealCX, sealCY - 16);
+      ctx.font = '800 21px Montserrat, sans-serif';
+      ctx.fillText('BEACH RD', sealCX, sealCY + 10);
+      ctx.fillStyle = mutedInk;
+      ctx.font = '700 16px Montserrat, sans-serif';
+      ctx.fillText('PIN 673304', sealCX, sealCY + 36);
 
-      // Footer note
-      ctx.fillStyle = isIvory ? '#475569' : '#94A3B8';
-      ctx.font = '600 19px Montserrat, sans-serif';
-      ctx.fillText('KAPPAD AINUL HUDA ORPHANAGE & JAMIA AINUL HUDA', W / 2, 1280);
+      // Right Date & Venue Column
+      const dateX = 630;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = darkInk;
+      ctx.font = '900 48px Montserrat, sans-serif';
+      ctx.fillText('24–26', dateX, rowY + 34);
+
+      ctx.font = '800 20px Montserrat, sans-serif';
+      ctx.fillStyle = crimsonTitle;
+      ctx.fillText('DEC', dateX + 156, rowY + 12);
+      ctx.fillStyle = darkInk;
+      ctx.fillText('2026', dateX + 156, rowY + 36);
+
+      ctx.font = '900 30px Montserrat, sans-serif';
+      ctx.fillStyle = darkInk;
+      ctx.fillText('3 DAYS', dateX + 232, rowY + 34);
+
+      ctx.font = '900 22px Montserrat, sans-serif';
+      ctx.fillText('AINUL HUDA CAMPUS', dateX, rowY + 78, 378);
+
+      ctx.fillStyle = mutedInk;
+      ctx.font = '700 17px Montserrat, sans-serif';
+      ctx.fillText('Khazi Kunhi Hassan Musliyar Jamia', dateX, rowY + 106, 378);
+
+      ctx.fillStyle = darkInk;
+      ctx.font = '800 25px Montserrat, sans-serif';
+      ctx.fillText('Kappad – ', dateX, rowY + 140);
+      const kw = ctx.measureText('Kappad – ').width;
+      ctx.fillStyle = crimsonTitle;
+      ctx.fillText('Kozhikode', dateX + kw, rowY + 140);
+
+      // 9. Bottom Rounded Pill Footer anchored cleanly at bottom edge
+      const pillW = 540;
+      const pillH = 74;
+      const pillX = (W - pillW) / 2;
+      const pillY = H - pillH;
+      ctx.beginPath();
+      ctx.moveTo(pillX, H);
+      ctx.lineTo(pillX, pillY + 34);
+      ctx.arcTo(pillX, pillY, pillX + 34, pillY, 34);
+      ctx.lineTo(pillX + pillW - 34, pillY);
+      ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + 34, 34);
+      ctx.lineTo(pillX + pillW, H);
+      ctx.closePath();
+      ctx.fillStyle = isNavyMode ? '#EED074' : '#0B0F17';
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isNavyMode ? '#0A1120' : '#FFFFFF';
+      ctx.font = '800 26px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് കാപ്പാട്', W / 2, pillY + 46);
 
       generatedPosterDataUrl = campResultCanvas.toDataURL('image/png');
       if (campPreviewImg) campPreviewImg.src = generatedPosterDataUrl;
