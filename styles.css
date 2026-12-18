@@ -7529,21 +7529,65 @@ select option {
 }
 
 @media (max-width: 640px) {
+  .photo-campaign-section {
+    padding: 2.2rem 0.9rem 3rem !important;
+  }
+  .campaign-card-hero {
+    padding: 1.35rem 1rem 1.2rem !important;
+  }
+  .campaign-card-body {
+    padding: 1.25rem 1rem !important;
+  }
+  .campaign-owner-card {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 1rem !important;
+  }
+  .camp-owner-left {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+  .camp-owner-meta {
+    align-items: center !important;
+    text-align: center !important;
+  }
   .camp-fields-grid {
     grid-template-columns: 1fr;
   }
   .camp-graphic-banner {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
+    padding: 1rem !important;
   }
   .camp-banner-right {
-    align-items: flex-start;
+    align-items: center;
   }
   .camp-owner-right {
     width: 100%;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .camp-theme-options,
+  .camp-audio-mode-pills {
+    justify-content: center !important;
+  }
+  .camp-field label,
+  .camp-field-label {
+    text-align: center !important;
+  }
+  .camp-result-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .camp-result-actions .btn,
+  .camp-action-btn,
+  .camp-reset-btn {
+    width: 100% !important;
+    justify-content: center !important;
   }
   .ann-join-btn {
     width: 100%;
@@ -7552,6 +7596,32 @@ select option {
   .camp-submit-grid {
     grid-template-columns: 1fr !important;
   }
+}
+
+/* Campaign Video Audio Mode Pills */
+.camp-audio-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.camp-audio-pill {
+  padding: 0.5rem 0.92rem;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E3A6E;
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.camp-audio-pill.active {
+  background: #0A1120;
+  border-color: #EED074;
+  color: #EED074;
 }
 
 /* Campaign Video Generator & Audio Toggle */

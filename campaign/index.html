@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="../styles.css?v=27">
+  <link rel="stylesheet" href="../styles.css?v=28">
   <script>
     window.ASSET_PREFIX = '../';
   </script>
@@ -122,17 +122,21 @@
                   </div>
                 </div>
 
-                <!-- Frame Style & Music Options -->
+                <!-- Frame Style & Video Audio Options -->
                 <div class="camp-theme-row">
-                  <span class="camp-field-label">Frame Design &amp; Audio / പോസ്റ്റർ തീം</span>
+                  <span class="camp-field-label">Frame Design &amp; Audio / പോസ്റ്റർ തീം &amp; ശബ്ദം</span>
                   <div class="camp-theme-options" id="campThemeOptions">
                     <button type="button" class="camp-theme-pill active" data-theme="navy">Royal Navy &amp; Gold</button>
                     <button type="button" class="camp-theme-pill" data-theme="ivory">Classic Cream &amp; Gold</button>
                   </div>
-                  <label class="camp-audio-check">
-                    <input type="checkbox" id="campVideoAudioToggle" checked>
-                    <span>🎵 30s വീഡിയോയിൽ സമ്മേളന തീം സോങ് ഉൾപ്പെടുത്തുക (Include Theme Song)</span>
-                  </label>
+                  <div class="camp-audio-mode-wrap">
+                    <span class="camp-field-label" style="margin-top:0.85rem;">Video Audio / വീഡിയോ ശബ്ദം</span>
+                    <div class="camp-audio-mode-pills" id="campVideoAudioOptions">
+                      <button type="button" class="camp-audio-pill active" data-audio="voice">🎙️ വോയിസ് + പാട്ട്</button>
+                      <button type="button" class="camp-audio-pill" data-audio="music">🎵 പാട്ട് മാത്രം</button>
+                      <button type="button" class="camp-audio-pill" data-audio="mute">🔇 ശബ്ദമില്ല</button>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="camp-submit-grid">
@@ -294,6 +298,6 @@
 
   <script src="../vendor/mp4-muxer.js?v=28"></script>
   <script src="../vendor/webm-muxer.js?v=28"></script>
-  <script src="../script.js?v=25"></script>
+  <script src="../script.js?v=26"></script>
 </body>
 </html>

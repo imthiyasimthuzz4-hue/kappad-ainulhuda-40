@@ -1539,7 +1539,7 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================================== */
   const campGenerateVideoBtn = document.getElementById('campGenerateVideoBtn');
   const campQuickVideoBtn = document.getElementById('campQuickVideoBtn');
-  const campVideoAudioToggle = document.getElementById('campVideoAudioToggle');
+  const campVideoAudioOptions = document.getElementById('campVideoAudioOptions');
   const campVideoArea = document.getElementById('campVideoArea');
   const campVideoStatusBadge = document.getElementById('campVideoStatusBadge');
   const campVideoProgressWrap = document.getElementById('campVideoProgressWrap');
@@ -1553,12 +1553,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const campVideoShareBtn = document.getElementById('campVideoShareBtn');
   const campVideoReplayBtn = document.getElementById('campVideoReplayBtn');
 
+  let selectedAudioMode = 'voice';
+  if (campVideoAudioOptions) {
+    campVideoAudioOptions.addEventListener('click', (e) => {
+      const pill = e.target.closest('.camp-audio-pill');
+      if (!pill) return;
+      campVideoAudioOptions.querySelectorAll('.camp-audio-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedAudioMode = pill.getAttribute('data-audio') || 'voice';
+    });
+  }
+
   let generatedVideoBlob = null;
   let generatedVideoUrl = '';
   let generatedVideoExt = 'webm';
   let isRenderingCampaignVideo = false;
   let cachedRenderedAudioBuf = null;
   let cachedScaledAssets = null;
+  const cachedAacBuffers = {};
 
   function clamp01(v) {
     return Math.min(1, Math.max(0, v));
@@ -1698,140 +1710,168 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderVideoFrame(ctx, W, H, elapsedSec, assets, opts) {
     const { coastImg, gatewayImg, campusImg, portraitImg, grad1Img, grad2Img, grad3Img, grad4Img, scene5Bg } = assets;
     const { nameVal, placeVal, isIvory } = opts;
+    const SAFE_W = W - 88; // 632px crisp safe margin
 
-    // Clear logical frame cleanly
     ctx.fillStyle = '#070E1E';
     ctx.fillRect(0, 0, W, H);
 
     // ------------------------------------------------------------------------
-    // SCENE 1 (0.0s - 5.8s): 1498 Vasco da Gama & Historic Kappad Coast
+    // SCENE 1 (0.0s - 6.0s): 1498 Vasco da Gama & Historic Kappad Coast
+    // Matches Voiceover s1 (0.15s - 5.77s)
     // ------------------------------------------------------------------------
-    if (elapsedSec < 5.95) {
-      const p1 = clamp01(elapsedSec / 5.8);
-      const alpha1 = elapsedSec < 0.6 ? clamp01(elapsedSec / 0.6) : (elapsedSec > 5.2 ? 1 - clamp01((elapsedSec - 5.2) / 0.75) : 1);
+    if (elapsedSec < 6.05) {
+      const p1 = clamp01(elapsedSec / 6.0);
+      const alpha1 = elapsedSec < 0.55 ? clamp01(elapsedSec / 0.55) : (elapsedSec > 5.4 ? 1 - clamp01((elapsedSec - 5.4) / 0.65) : 1);
       ctx.save();
       ctx.globalAlpha = alpha1;
       if (coastImg) {
-        drawCoverImage(ctx, coastImg, W, H, 1.04 + p1 * 0.12, -28 + p1 * 54, 0);
+        drawCoverImage(ctx, coastImg, W, H, 1.04 + p1 * 0.1, -24 + p1 * 48, 0);
       }
       if (grad1Img) ctx.drawImage(grad1Img, 0, 0, W, H);
 
-      const textUp = (1 - easeOutCubic(elapsedSec / 1.1)) * 30;
+      const textUp = (1 - easeOutCubic(elapsedSec / 1.0)) * 26;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('MAY 20, 1498  •  HISTORIC KAPPAD SHORES', W / 2, 235 + textUp);
+      ctx.fillText('MAY 20, 1498  •  HISTORIC KAPPAD SHORES', W / 2, 235 + textUp, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 44px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ചരിത്രമുറങ്ങുന്ന കാപ്പാട് തീരം', W / 2, 315 + textUp);
+      ctx.font = '800 42px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ചരിത്രമുറങ്ങുന്ന കാപ്പാട് തീരം', W / 2, 310 + textUp, SAFE_W);
+
+      // Clean dark pill box for bottom narration subtitle alignment
+      ctx.fillStyle = 'rgba(10, 17, 32, 0.78)';
+      drawRoundedRect(ctx, 48, 860 - textUp * 0.35, W - 96, 175, 22);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(238, 208, 116, 0.55)';
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, 48, 860 - textUp * 0.35, W - 96, 175, 22);
+      ctx.stroke();
 
       ctx.fillStyle = '#EED074';
       ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('1498 മെയ് 20-ന് വാസ്കോഡഗാമയുടെ കപ്പലുകൾ', W / 2, 920 - textUp * 0.4);
-      ctx.fillText('ഈ അറബിക്കടലോരത്ത് നങ്കൂരമിട്ടു...', W / 2, 965 - textUp * 0.4);
+      ctx.fillText('1498-ൽ വാസ്കോഡഗാമ കപ്പലിറങ്ങിയ', W / 2, 916 - textUp * 0.35, SAFE_W - 40);
+      ctx.fillText('അറബിക്കടലിന്റെ ചരിത്ര തീരം...', W / 2, 958 - textUp * 0.35, SAFE_W - 40);
 
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 20px Montserrat, sans-serif';
-      ctx.fillText('WHERE GLOBAL MARITIME HISTORY BEGAN', W / 2, 1030 - textUp * 0.4);
+      ctx.font = '700 18px Montserrat, sans-serif';
+      ctx.fillText('WHERE GLOBAL MARITIME HISTORY BEGAN', W / 2, 1006 - textUp * 0.35, SAFE_W - 40);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 2 (5.2s - 11.4s): Zamorin Defense & PKK Bava's Compassionate Dream
+    // SCENE 2 (5.8s - 11.4s): Zamorin Defense & PKK Bava's Compassionate Dream
+    // Matches Voiceover s2 (6.00s - 11.04s)
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 5.2 && elapsedSec < 11.6) {
-      const localT = elapsedSec - 5.2;
-      const alpha2 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 10.8 ? 1 - clamp01((elapsedSec - 10.8) / 0.8) : 1);
-      const p2 = clamp01(localT / 6.2);
+    if (elapsedSec >= 5.8 && elapsedSec < 11.5) {
+      const localT = elapsedSec - 5.8;
+      const alpha2 = localT < 0.6 ? clamp01(localT / 0.6) : (elapsedSec > 10.8 ? 1 - clamp01((elapsedSec - 10.8) / 0.7) : 1);
+      const p2 = clamp01(localT / 5.6);
       ctx.save();
       ctx.globalAlpha = alpha2;
       if (coastImg) {
-        drawCoverImage(ctx, coastImg, W, H, 1.18 - p2 * 0.08, 36 - p2 * 64, -18 + p2 * 24);
+        drawCoverImage(ctx, coastImg, W, H, 1.15 - p2 * 0.08, 30 - p2 * 56, -14 + p2 * 20);
       }
       if (grad2Img) ctx.drawImage(grad2Img, 0, 0, W, H);
 
-      const s2Ease = (1 - easeOutCubic(localT / 1.1)) * 28;
+      const s2Ease = (1 - easeOutCubic(localT / 1.0)) * 24;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('FROM STRUGGLE TO HOPE', W / 2, 260 + s2Ease);
+      ctx.fillText('FROM STRUGGLE TO HOPE', W / 2, 240 + s2Ease, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('സാമൂതിരിയുടെ പോരാട്ട മണ്ണ്', W / 2, 330 + s2Ease);
+      ctx.fillText('സാമൂതിരി പോരാടിയ തീരം', W / 2, 306 + s2Ease, SAFE_W);
 
-      const qAlpha = clamp01((localT - 0.5) / 0.8);
+      const qAlpha = clamp01((localT - 0.35) / 0.65);
       ctx.save();
       ctx.globalAlpha = alpha2 * qAlpha;
-      ctx.fillStyle = 'rgba(10, 17, 32, 0.82)';
-      drawRoundedRect(ctx, 56, 470, W - 112, 390, 26);
+      ctx.fillStyle = 'rgba(10, 17, 32, 0.86)';
+      drawRoundedRect(ctx, 48, 440, W - 96, 415, 24);
       ctx.fill();
       ctx.strokeStyle = '#EED074';
       ctx.lineWidth = 2.5;
-      drawRoundedRect(ctx, 56, 470, W - 112, 390, 26);
+      drawRoundedRect(ctx, 48, 440, W - 96, 415, 24);
       ctx.stroke();
 
       ctx.fillStyle = '#EED074';
       ctx.font = '800 24px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('തീരദേശത്തിന്റെ കണ്ണീരിലേക്ക്', W / 2, 545);
-      ctx.fillText('പി.കെ.കെ. ബാവ (PKK Bava) കരുണയോടെ നോക്കി...', W / 2, 592);
+      ctx.fillText('പി.കെ.കെ. ബാവ (PKK Bava)', W / 2, 510, SAFE_W - 48);
+      ctx.fillText('കരുണയോടെ കണ്ട വിശുദ്ധ സ്വപ്നം', W / 2, 554, SAFE_W - 48);
+
+      ctx.strokeStyle = 'rgba(238, 208, 116, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(130, 588);
+      ctx.lineTo(W - 130, 588);
+      ctx.stroke();
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('"അനാഥ മക്കൾക്ക് അഭയവും അറിവും നൽകുന്ന', W / 2, 680);
-      ctx.fillText('ഒരു വിജ്ഞാന സാമ്രാജ്യം ഈ തീരത്ത്', W / 2, 725);
-      ctx.fillText('ഉയർന്നുവരണം!"', W / 2, 770);
-      ctx.restore();
+      ctx.fillText('"അനാഥ മക്കൾക്ക് അഭയവും അറിവും നൽകുന്ന', W / 2, 650, SAFE_W - 48);
+      ctx.fillText('ഒരു വിജ്ഞാന സാമ്രാജ്യം ഈ തീരത്ത്', W / 2, 698, SAFE_W - 48);
+      ctx.fillText('ഉയർന്നുവരണം!"', W / 2, 746, SAFE_W - 48);
 
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 20px Montserrat, sans-serif';
-      ctx.fillText('THE VISION THAT CHANGED KAPPAD FOREVER', W / 2, 980);
+      ctx.font = '700 17px Montserrat, sans-serif';
+      ctx.fillText('A SANCTUARY OF CARE & EDUCATION', W / 2, 814, SAFE_W - 48);
+      ctx.restore();
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 3 (10.8s - 16.8s): 1986 Birth of Ainul Huda & Khazi Kunhi Hassan Musliyar
+    // SCENE 3 (11.1s - 17.1s): 1986 Birth of Ainul Huda & Khazi Kunhi Hassan Musliyar
+    // Matches Voiceover s3 (11.30s - 16.84s)
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 10.8 && elapsedSec < 17.0) {
-      const localT = elapsedSec - 10.8;
-      const alpha3 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 16.2 ? 1 - clamp01((elapsedSec - 16.2) / 0.8) : 1);
+    if (elapsedSec >= 11.1 && elapsedSec < 17.2) {
+      const localT = elapsedSec - 11.1;
+      const alpha3 = localT < 0.6 ? clamp01(localT / 0.6) : (elapsedSec > 16.5 ? 1 - clamp01((elapsedSec - 16.5) / 0.7) : 1);
       const p3 = clamp01(localT / 6.0);
       ctx.save();
       ctx.globalAlpha = alpha3;
       if (gatewayImg) {
-        drawCoverImage(ctx, gatewayImg, W, H, 1.04 + p3 * 0.1, 0, 10 - p3 * 22);
+        drawCoverImage(ctx, gatewayImg, W, H, 1.04 + p3 * 0.1, 0, 10 - p3 * 20);
       }
       if (grad3Img) ctx.drawImage(grad3Img, 0, 0, W, H);
 
-      const s3Ease = (1 - easeOutCubic(localT / 1.0)) * 24;
+      const s3Ease = (1 - easeOutCubic(localT / 0.95)) * 22;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '900 58px Montserrat, sans-serif';
-      ctx.fillText('1986', W / 2, 265 + s3Ease);
+      ctx.font = '900 62px Montserrat, sans-serif';
+      ctx.fillText('1986', W / 2, 260 + s3Ease, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദയുടെ ഉദയം', W / 2, 330 + s3Ease);
+      ctx.fillText('ഐനുൽ ഹുദയുടെ ഉദയം', W / 2, 325 + s3Ease, SAFE_W);
+
+      ctx.fillStyle = 'rgba(10, 17, 32, 0.84)';
+      drawRoundedRect(ctx, 48, 815 - s3Ease * 0.3, W - 96, 200, 22);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(238, 208, 116, 0.6)';
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 48, 815 - s3Ease * 0.3, W - 96, 200, 22);
+      ctx.stroke();
 
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ', W / 2, 860 - s3Ease * 0.4);
-      ctx.fillText('ആത്മീയ നേതൃത്വത്തിൽ ശിലാസ്ഥാപനം', W / 2, 905 - s3Ease * 0.4);
+      ctx.font = '800 26px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ', W / 2, 875 - s3Ease * 0.3, SAFE_W - 44);
+      ctx.fillText('ആത്മീയ നേതൃത്വത്തിൽ ശിലാസ്ഥാപനം', W / 2, 918 - s3Ease * 0.3, SAFE_W - 44);
 
       ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ചെറിയൊരു ഷെഡ്ഡിൽ നിന്നും അറിവിന്റെ മഹാ കവാടത്തിലേക്ക്', W / 2, 975 - s3Ease * 0.4);
+      ctx.font = '600 19px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ചെറിയൊരു ഷെഡ്ഡിൽ നിന്നും മഹാ കാമ്പസിലേക്ക്', W / 2, 974 - s3Ease * 0.3, SAFE_W - 44);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 4 (16.2s - 22.0s): 40 Golden Years, 12 Institutions & 350+ Hasani Scholars
+    // SCENE 4 (16.9s - 22.5s): 40 Golden Years, 12 Institutions & 350+ Scholars
+    // Matches Voiceover s4 (17.10s - 22.19s)
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 16.2 && elapsedSec < 22.2) {
-      const localT = elapsedSec - 16.2;
-      const alpha4 = localT < 0.7 ? clamp01(localT / 0.7) : (elapsedSec > 21.3 ? 1 - clamp01((elapsedSec - 21.3) / 0.9) : 1);
-      const p4 = clamp01(localT / 5.8);
+    if (elapsedSec >= 16.9 && elapsedSec < 22.6) {
+      const localT = elapsedSec - 16.9;
+      const alpha4 = localT < 0.6 ? clamp01(localT / 0.6) : (elapsedSec > 21.9 ? 1 - clamp01((elapsedSec - 21.9) / 0.7) : 1);
+      const p4 = clamp01(localT / 5.5);
       ctx.save();
       ctx.globalAlpha = alpha4;
       if (campusImg) {
@@ -1839,12 +1879,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (grad4Img) ctx.drawImage(grad4Img, 0, 0, W, H);
 
-      const crestScale = 0.72 + easeOutCubic(localT / 0.85) * 0.28;
+      const crestScale = 0.74 + easeOutCubic(localT / 0.85) * 0.26;
       ctx.save();
-      ctx.translate(W / 2, 360);
+      ctx.translate(W / 2, 345);
       ctx.scale(crestScale, crestScale);
       ctx.beginPath();
-      ctx.arc(0, 0, 92, 0, Math.PI * 2);
+      ctx.arc(0, 0, 90, 0, Math.PI * 2);
       ctx.fillStyle = '#0A1120';
       ctx.fill();
       ctx.lineWidth = 5;
@@ -1852,39 +1892,48 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '900 76px Montserrat, sans-serif';
-      ctx.fillText('40', 0, 26);
+      ctx.font = '900 72px Montserrat, sans-serif';
+      ctx.fillText('40', 0, 25);
       ctx.restore();
 
-      const slide4 = (1 - easeOutCubic(localT / 0.95)) * 24;
+      const slide4 = (1 - easeOutCubic(localT / 0.9)) * 22;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('1986 – 2026  •  FOUR DECADES OF GRACE', W / 2, 510 + slide4);
+      ctx.font = '800 21px Montserrat, sans-serif';
+      ctx.fillText('1986 – 2026  •  FOUR DECADES OF GRACE', W / 2, 492 + slide4, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 38px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('40 സുവർണ്ണ വർഷങ്ങൾ', W / 2, 578 + slide4);
+      ctx.fillText('40 സുവർണ്ണ വർഷങ്ങൾ', W / 2, 558 + slide4, SAFE_W);
 
       ctx.fillStyle = '#EED074';
-      ctx.font = '700 26px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('12 മഹാ പ്രസ്ഥാനങ്ങൾ • 350+ ഹസനി പണ്ഡിതർ', W / 2, 640 + slide4);
+      ctx.font = '700 25px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('12 മഹാ പ്രസ്ഥാനങ്ങൾ • 350+ ഹസനി പണ്ഡിതർ', W / 2, 616 + slide4, SAFE_W);
+
+      ctx.fillStyle = 'rgba(10, 17, 32, 0.84)';
+      drawRoundedRect(ctx, 56, 915 - slide4 * 0.3, W - 112, 130, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(238, 208, 116, 0.55)';
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, 56, 915 - slide4 * 0.3, W - 112, 130, 20);
+      ctx.stroke();
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഇനി നമ്മളും ഒത്തുചേരുന്നു കാപ്പാടിന്റെ തിരുമുറ്റത്ത്...', W / 2, 985 - slide4 * 0.3);
+      ctx.font = '800 24px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('കാപ്പാടിന്റെ തിരുമുറ്റത്ത് മഹാ സംഗമം', W / 2, 968 - slide4 * 0.3, SAFE_W - 44);
 
-      ctx.fillStyle = '#CBD5E1';
-      ctx.font = '700 24px Montserrat, sans-serif';
-      ctx.fillText('DECEMBER 24, 25, 26, 2026', W / 2, 1040 - slide4 * 0.3);
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 23px Montserrat, sans-serif';
+      ctx.fillText('DECEMBER 24, 25, 26, 2026', W / 2, 1014 - slide4 * 0.3, SAFE_W - 44);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 5 (21.3s - 30.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാട്ടേക്ക് !"
+    // SCENE 5 (22.2s - 30.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാട്ടേക്ക് !"
+    // Matches Voiceover s5 (22.45s - 29.48s)
     // ------------------------------------------------------------------------
-    if (elapsedSec >= 21.3) {
-      const localT = elapsedSec - 21.3;
+    if (elapsedSec >= 22.2) {
+      const localT = elapsedSec - 22.2;
       const enterAlpha = clamp01(localT / 0.65);
 
       ctx.save();
@@ -1894,30 +1943,30 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.drawImage(scene5Bg, 0, 0, W, H);
       }
 
-      // Lightweight golden accent dots
+      // Subtle orbiting sparkles around portrait
       ctx.fillStyle = isIvory ? 'rgba(180, 139, 40, 0.42)' : 'rgba(238, 208, 116, 0.5)';
       for (let i = 0; i < 12; i++) {
         const angle = (i / 12) * Math.PI * 2 + elapsedSec * 0.45;
-        const rad = 240 + (i % 3) * 52;
+        const rad = 225 + (i % 3) * 44;
         const sx = W / 2 + Math.cos(angle) * rad;
-        const sy = 480 + Math.sin(angle) * rad;
+        const sy = 405 + Math.sin(angle) * rad;
         ctx.beginPath();
         ctx.arc(sx, sy, 2.5 + (i % 2), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Animated User Portrait Reveal
-      const picScale = 0.78 + easeOutCubic(localT / 0.9) * 0.22;
+      // Centered User Portrait Reveal
+      const picScale = 0.8 + easeOutCubic(localT / 0.85) * 0.2;
       const cx = W / 2;
-      const cy = 430;
-      const radius = 175 * picScale;
+      const cy = 400;
+      const radius = 165 * picScale;
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(elapsedSec * 0.35);
       ctx.beginPath();
       ctx.setLineDash([14, 10]);
-      ctx.arc(0, 0, radius + 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius + 15, 0, Math.PI * 2);
       ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.75)';
       ctx.lineWidth = 2.5;
       ctx.stroke();
@@ -1938,34 +1987,34 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.restore();
       }
 
-      const badgePop = easeOutCubic((localT - 0.35) / 0.45);
+      const badgePop = easeOutCubic((localT - 0.3) / 0.45);
       if (badgePop > 0) {
         ctx.save();
-        ctx.translate(cx + 128 * picScale, cy - 128 * picScale);
+        ctx.translate(cx + 120 * picScale, cy - 120 * picScale);
         ctx.scale(badgePop, badgePop);
         ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
         ctx.fillStyle = '#0A1120';
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = '#EED074';
         ctx.stroke();
         ctx.fillStyle = '#EED074';
-        ctx.font = '900 24px Montserrat, sans-serif';
+        ctx.font = '900 23px Montserrat, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('40', 0, 9);
+        ctx.fillText('40', 0, 8);
         ctx.restore();
       }
 
-      // User Nameplate Pill
-      const plateSlide = (1 - easeOutCubic((localT - 0.45) / 0.65)) * 35;
-      const plateAlpha = clamp01((localT - 0.35) / 0.5);
+      // Clean Centered Nameplate Pill
+      const plateSlide = (1 - easeOutCubic((localT - 0.35) / 0.6)) * 28;
+      const plateAlpha = clamp01((localT - 0.3) / 0.45);
       ctx.save();
       ctx.globalAlpha = enterAlpha * plateAlpha;
       const plateW = 580;
-      const plateH = placeVal ? 114 : 86;
+      const plateH = placeVal ? 108 : 82;
       const plateX = (W - plateW) / 2;
-      const plateY = 655 + plateSlide;
+      const plateY = 612 + plateSlide;
 
       ctx.fillStyle = isIvory ? '#0A1120' : '#FFFFFF';
       drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 20);
@@ -1977,65 +2026,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.textAlign = 'center';
       ctx.fillStyle = isIvory ? '#EED074' : '#0A1120';
-      ctx.font = '800 32px Montserrat, "Noto Sans Malayalam", sans-serif';
-      ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 50 : 54), 530);
+      ctx.font = '800 31px Montserrat, "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 48 : 52), plateW - 44);
 
       if (placeVal) {
         ctx.fillStyle = isIvory ? '#FFFFFF' : '#1E3A6E';
-        ctx.font = '700 21px Montserrat, "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(placeVal, W / 2, plateY + 88, 530);
+        ctx.font = '700 20px Montserrat, "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(placeVal, W / 2, plateY + 84, plateW - 44);
       }
       ctx.restore();
 
       // GRAND FINALE: "ഞാനും കാപ്പാട്ടേക്ക് !"
-      const heroT = clamp01((localT - 1.0) / 0.8);
+      const heroT = clamp01((localT - 0.8) / 0.75);
       const heroEase = easeOutCubic(heroT);
-      const heroScale = 0.8 + heroEase * 0.2;
-      const pulse = localT > 1.8 ? 1 + Math.sin((localT - 1.8) * 4.2) * 0.025 : 1;
+      const heroScale = 0.82 + heroEase * 0.18;
+      const pulse = localT > 1.6 ? 1 + Math.sin((localT - 1.6) * 4.0) * 0.024 : 1;
 
       ctx.save();
       ctx.globalAlpha = enterAlpha * heroEase;
-      ctx.translate(W / 2, 920);
+      ctx.translate(W / 2, 875);
       ctx.scale(heroScale * pulse, heroScale * pulse);
 
-      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.14)';
-      drawRoundedRect(ctx, -310, -78, 620, 134, 24);
+      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.15)';
+      drawRoundedRect(ctx, -296, -74, 592, 134, 24);
       ctx.fill();
       ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
-      ctx.lineWidth = 2.5;
-      drawRoundedRect(ctx, -310, -78, 620, 134, 24);
+      ctx.lineWidth = 2.8;
+      drawRoundedRect(ctx, -296, -74, 592, 134, 24);
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 54px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', 0, 2);
+      ctx.font = '800 50px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഞാനും കാപ്പാട്ടേക്ക് !', 0, -2, 540);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളനത്തിലേക്ക് സ്വാഗതം', 0, 38);
+      ctx.font = '700 19px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളനത്തിലേക്ക് സ്വാഗതം', 0, 38, 540);
       ctx.restore();
 
-      // Bottom Event Date Bar
-      const footAlpha = clamp01((localT - 1.2) / 0.6);
+      // Bottom Event Date Bar (Clean Symmetry)
+      const footAlpha = clamp01((localT - 1.0) / 0.6);
       ctx.save();
       ctx.globalAlpha = enterAlpha * footAlpha;
       ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(255, 255, 255, 0.08)';
-      drawRoundedRect(ctx, 84, 1082, W - 168, 112, 18);
+      drawRoundedRect(ctx, 76, 1058, W - 152, 110, 18);
       ctx.fill();
-      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.45)';
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.48)';
       ctx.lineWidth = 1.8;
-      drawRoundedRect(ctx, 84, 1082, W - 168, 112, 18);
+      drawRoundedRect(ctx, 76, 1058, W - 152, 110, 18);
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 28px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1130);
+      ctx.font = '800 27px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1104, W - 184);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
-      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് • കാപ്പാട്, കോഴിക്കോട്', W / 2, 1168);
+      ctx.font = '700 19px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് • കാപ്പാട്, കോഴിക്കോട്', W / 2, 1142, W - 184);
       ctx.restore();
 
       ctx.restore();
@@ -2107,13 +2156,65 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  let cachedAudioRawPromise = null;
-  function preloadCampaignVideoDeps() {
-    if (!cachedAudioRawPromise) {
-      cachedAudioRawPromise = fetch(`${ASSET_PREFIX}assets/theme-song.m4a`)
-        .then((r) => r.arrayBuffer())
-        .catch(() => null);
+  // Parse raw ADTS (.aac) file into { sampleRate, numberOfChannels, frames: [{ payload, timestampUs, durationUs }] }
+  // Works on EVERY browser (including iOS Safari & Android Chrome) with ZERO AudioEncoder needed!
+  function parseAdtsAacBuffer(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const freqTable = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+    const frames = [];
+    let offset = 0;
+    let detectedSampleRate = 48000;
+    let detectedChannels = 2;
+    let frameIndex = 0;
+
+    while (offset + 7 <= bytes.length) {
+      if (bytes[offset] !== 0xFF || (bytes[offset + 1] & 0xF0) !== 0xF0) {
+        offset += 1;
+        continue;
+      }
+      const protectionAbsent = bytes[offset + 1] & 0x01;
+      const headerSize = protectionAbsent ? 7 : 9;
+      const freqIdx = (bytes[offset + 2] >> 2) & 0x0F;
+      const chanCfg = ((bytes[offset + 2] & 0x01) << 2) | ((bytes[offset + 3] >> 6) & 0x03);
+      const frameLen = ((bytes[offset + 3] & 0x03) << 11) | (bytes[offset + 4] << 3) | ((bytes[offset + 5] >> 5) & 0x07);
+      if (frameLen < headerSize || offset + frameLen > bytes.length) break;
+
+      if (frameIndex === 0) {
+        detectedSampleRate = freqTable[freqIdx] || 48000;
+        detectedChannels = chanCfg || 2;
+      }
+
+      const payload = bytes.subarray(offset + headerSize, offset + frameLen);
+      const timestampUs = Math.round((frameIndex * 1024 * 1e6) / detectedSampleRate);
+      const durationUs = Math.round((1024 * 1e6) / detectedSampleRate);
+      frames.push({ payload, timestampUs, durationUs });
+
+      offset += frameLen;
+      frameIndex += 1;
     }
+    return { sampleRate: detectedSampleRate, numberOfChannels: detectedChannels, frames };
+  }
+
+  let cachedAudioRawPromise = null;
+  function getCampaignAudioFileUrl(mode) {
+    return mode === 'music'
+      ? `${ASSET_PREFIX}assets/campaign-music-30s.aac`
+      : `${ASSET_PREFIX}assets/campaign-voice-30s.aac`;
+  }
+
+  async function fetchParsedAdtsTrack(mode) {
+    if (mode === 'mute') return null;
+    const key = mode === 'music' ? 'music' : 'voice';
+    if (!cachedAacBuffers[key]) {
+      const resp = await fetch(getCampaignAudioFileUrl(key));
+      const ab = await resp.arrayBuffer();
+      cachedAacBuffers[key] = parseAdtsAacBuffer(ab);
+    }
+    return cachedAacBuffers[key];
+  }
+
+  function preloadCampaignVideoDeps() {
+    fetchParsedAdtsTrack(selectedAudioMode).catch(() => {});
     if (!cachedScaledAssets) {
       Promise.all([
         makePreRenderedAsset(`${ASSET_PREFIX}assets/kappad-maritime-panorama.jpg`, 640),
@@ -2139,44 +2240,6 @@ document.addEventListener('DOMContentLoaded', () => {
     campNameInput.addEventListener('focus', preloadCampaignVideoDeps, { once: true });
   }
 
-  async function prepareThemeAudioBuffer(durationSec, targetSampleRate, targetChannels) {
-    if (cachedRenderedAudioBuf && cachedRenderedAudioBuf.sampleRate === targetSampleRate) {
-      return cachedRenderedAudioBuf;
-    }
-    let arrBuf = null;
-    if (cachedAudioRawPromise) {
-      const preloaded = await cachedAudioRawPromise;
-      if (preloaded) arrBuf = preloaded.slice(0);
-    }
-    if (!arrBuf) {
-      const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
-      arrBuf = await resp.arrayBuffer();
-    }
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const tempCtx = new AudioCtx();
-    const decoded = await tempCtx.decodeAudioData(arrBuf);
-    try { await tempCtx.close(); } catch (e) {}
-
-    const totalSamples = Math.ceil(durationSec * targetSampleRate);
-    const offline = new OfflineAudioContext(targetChannels, totalSamples, targetSampleRate);
-    const src = offline.createBufferSource();
-    src.buffer = decoded;
-    src.loop = true;
-
-    const gain = offline.createGain();
-    gain.gain.setValueAtTime(0.01, 0);
-    gain.gain.linearRampToValueAtTime(0.9, 0.7);
-    gain.gain.setValueAtTime(0.9, Math.max(0.8, durationSec - 1.5));
-    gain.gain.linearRampToValueAtTime(0.01, durationSec);
-
-    src.connect(gain);
-    gain.connect(offline.destination);
-    src.start(0, 0, durationSec);
-
-    cachedRenderedAudioBuf = await offline.startRendering();
-    return cachedRenderedAudioBuf;
-  }
-
   async function renderVideoFastWebCodecs(opts) {
     const {
       canvas,
@@ -2187,7 +2250,7 @@ document.addEventListener('DOMContentLoaded', () => {
       LOGICAL_H,
       TOTAL_DURATION_SEC,
       FPS,
-      includeAudio,
+      audioMode,
       assets,
       renderOpts,
       onProgress
@@ -2196,21 +2259,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const profile = await pickWebCodecsProfile(ENC_W, ENC_H, FPS);
     if (!profile) return null;
 
-    const audioProfile = includeAudio ? await pickAudioCodecProfile(profile.container) : null;
-    let renderedAudioBuffer = null;
-    if (audioProfile) {
+    // Fetch & parse pre-rendered ADTS AAC soundtrack (Voiceover+Music OR Music-Only)
+    // Works directly on iPhone Safari, Android Chrome & Desktop WITHOUT needing AudioEncoder!
+    let adtsTrack = null;
+    if (audioMode !== 'mute' && profile.container === 'mp4') {
       try {
-        renderedAudioBuffer = await prepareThemeAudioBuffer(
-          TOTAL_DURATION_SEC,
-          audioProfile.sampleRate,
-          audioProfile.channels
-        );
+        adtsTrack = await fetchParsedAdtsTrack(audioMode);
       } catch (e) {
-        renderedAudioBuffer = null;
+        adtsTrack = null;
       }
     }
 
-    const useAudioTrack = Boolean(audioProfile && renderedAudioBuffer);
+    // For WebM container fallback (only when H.264 MP4 isn't supported), try AudioEncoder Opus
+    let webmAudioProfile = null;
+    let renderedAudioBuffer = null;
+    if (audioMode !== 'mute' && profile.container === 'webm') {
+      webmAudioProfile = await pickAudioCodecProfile('webm');
+      if (webmAudioProfile) {
+        try {
+          renderedAudioBuffer = await prepareThemeAudioBuffer(TOTAL_DURATION_SEC, webmAudioProfile.sampleRate, webmAudioProfile.channels);
+        } catch (e) {
+          renderedAudioBuffer = null;
+        }
+      }
+    }
+
+    const useAdtsAudio = Boolean(adtsTrack && adtsTrack.frames && adtsTrack.frames.length > 0);
+    const useWebmOpus = Boolean(!useAdtsAudio && webmAudioProfile && renderedAudioBuffer);
     const isMp4 = profile.container === 'mp4';
 
     const target = isMp4 ? new Mp4Muxer.ArrayBufferTarget() : new WebMMuxer.ArrayBufferTarget();
@@ -2225,15 +2300,65 @@ document.addEventListener('DOMContentLoaded', () => {
       firstTimestampBehavior: 'offset',
       ...(isMp4 ? { fastStart: 'in-memory' } : {})
     };
-    if (useAudioTrack) {
+
+    if (useAdtsAudio) {
       muxerConfig.audio = {
-        codec: audioProfile.muxerCodec,
-        numberOfChannels: audioProfile.channels,
-        sampleRate: audioProfile.sampleRate
+        codec: 'aac',
+        numberOfChannels: adtsTrack.numberOfChannels,
+        sampleRate: adtsTrack.sampleRate
+      };
+    } else if (useWebmOpus) {
+      muxerConfig.audio = {
+        codec: webmAudioProfile.muxerCodec,
+        numberOfChannels: webmAudioProfile.channels,
+        sampleRate: webmAudioProfile.sampleRate
       };
     }
 
     const muxer = isMp4 ? new Mp4Muxer.Muxer(muxerConfig) : new WebMMuxer.Muxer(muxerConfig);
+
+    // Copy ADTS AAC audio frames directly into MP4 muxer (~3ms total!)
+    if (useAdtsAudio) {
+      for (let aIdx = 0; aIdx < adtsTrack.frames.length; aIdx++) {
+        const f = adtsTrack.frames[aIdx];
+        muxer.addAudioChunkRaw(f.payload, 'key', f.timestampUs, f.durationUs);
+      }
+    } else if (useWebmOpus) {
+      const audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+        error: (err) => { console.warn('AudioEncoder warning:', err); }
+      });
+      audioEncoder.configure({
+        codec: webmAudioProfile.webCodec,
+        sampleRate: webmAudioProfile.sampleRate,
+        numberOfChannels: webmAudioProfile.channels,
+        bitrate: webmAudioProfile.bitrate
+      });
+      const sr = webmAudioProfile.sampleRate;
+      const chCount = webmAudioProfile.channels;
+      const totalSamples = renderedAudioBuffer.length;
+      const ch0 = renderedAudioBuffer.getChannelData(0);
+      const ch1 = chCount > 1 ? renderedAudioBuffer.getChannelData(1) : ch0;
+      const chunkFrames = 2048;
+      for (let pos = 0; pos < totalSamples; pos += chunkFrames) {
+        const len = Math.min(chunkFrames, totalSamples - pos);
+        const planar = new Float32Array(len * chCount);
+        planar.set(ch0.subarray(pos, pos + len), 0);
+        if (chCount > 1) planar.set(ch1.subarray(pos, pos + len), len);
+        const audioData = new AudioData({
+          format: 'f32-planar',
+          sampleRate: sr,
+          numberOfFrames: len,
+          numberOfChannels: chCount,
+          timestamp: Math.round((pos / sr) * 1e6),
+          data: planar
+        });
+        audioEncoder.encode(audioData);
+        audioData.close();
+      }
+      await audioEncoder.flush();
+      audioEncoder.close();
+    }
 
     let encodeErr = null;
     const videoEncoder = new VideoEncoder({
@@ -2251,49 +2376,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hardwareAcceleration: profile.hw || 'no-preference'
     });
 
-    let audioEncoder = null;
-    if (useAudioTrack) {
-      audioEncoder = new AudioEncoder({
-        output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-        error: (err) => { console.warn('AudioEncoder warning:', err); }
-      });
-      audioEncoder.configure({
-        codec: audioProfile.webCodec,
-        sampleRate: audioProfile.sampleRate,
-        numberOfChannels: audioProfile.channels,
-        bitrate: audioProfile.bitrate
-      });
-
-      // Encode full 30s audio offline in tiny fast burst
-      const sr = audioProfile.sampleRate;
-      const chCount = audioProfile.channels;
-      const totalSamples = renderedAudioBuffer.length;
-      const ch0 = renderedAudioBuffer.getChannelData(0);
-      const ch1 = chCount > 1 ? renderedAudioBuffer.getChannelData(1) : ch0;
-      const chunkFrames = 2048;
-
-      for (let pos = 0; pos < totalSamples; pos += chunkFrames) {
-        const len = Math.min(chunkFrames, totalSamples - pos);
-        const planar = new Float32Array(len * chCount);
-        planar.set(ch0.subarray(pos, pos + len), 0);
-        if (chCount > 1) planar.set(ch1.subarray(pos, pos + len), len);
-
-        const audioData = new AudioData({
-          format: 'f32-planar',
-          sampleRate: sr,
-          numberOfFrames: len,
-          numberOfChannels: chCount,
-          timestamp: Math.round((pos / sr) * 1e6),
-          data: planar
-        });
-        audioEncoder.encode(audioData);
-        audioData.close();
-      }
-      await audioEncoder.flush();
-      audioEncoder.close();
-    }
-
-    // Render and encode all video frames offline in a rapid burst (~3-5 seconds total!)
+    // Render and encode all video frames offline in rapid burst (~4-6s)
     const totalFrames = Math.round(TOTAL_DURATION_SEC * FPS);
     const frameDurUs = Math.round(1e6 / FPS);
     const scaleX = ENC_W / LOGICAL_W;
@@ -2338,6 +2421,37 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  async function prepareThemeAudioBuffer(durationSec, targetSampleRate, targetChannels) {
+    if (cachedRenderedAudioBuf && cachedRenderedAudioBuf.sampleRate === targetSampleRate) {
+      return cachedRenderedAudioBuf;
+    }
+    const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
+    const arrBuf = await resp.arrayBuffer();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const tempCtx = new AudioCtx();
+    const decoded = await tempCtx.decodeAudioData(arrBuf);
+    try { await tempCtx.close(); } catch (e) {}
+
+    const totalSamples = Math.ceil(durationSec * targetSampleRate);
+    const offline = new OfflineAudioContext(targetChannels, totalSamples, targetSampleRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.loop = true;
+
+    const gain = offline.createGain();
+    gain.gain.setValueAtTime(0.01, 0);
+    gain.gain.linearRampToValueAtTime(0.9, 0.7);
+    gain.gain.setValueAtTime(0.9, Math.max(0.8, durationSec - 1.5));
+    gain.gain.linearRampToValueAtTime(0.01, durationSec);
+
+    src.connect(gain);
+    gain.connect(offline.destination);
+    src.start(0, 0, durationSec);
+
+    cachedRenderedAudioBuf = await offline.startRendering();
+    return cachedRenderedAudioBuf;
+  }
+
   async function generateCampaignStatusVideo() {
     if (isRenderingCampaignVideo) return;
     const nameVal = campNameInput ? campNameInput.value.trim() : '';
@@ -2365,7 +2479,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (campVideoActions) campVideoActions.style.display = 'none';
     if (campVideoProgressWrap) campVideoProgressWrap.style.display = 'block';
     if (campVideoProgressFill) campVideoProgressFill.style.width = '4%';
-    if (campVideoProgressText) campVideoProgressText.textContent = 'Preparing assets...';
+    if (campVideoProgressText) campVideoProgressText.textContent = 'Preparing audio & scenes...';
     if (campVideoCanvas) campVideoCanvas.style.display = 'block';
     if (campVideoPlayer) {
       campVideoPlayer.style.display = 'none';
@@ -2382,7 +2496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const FPS = 12;
     const TOTAL_DURATION_SEC = 30.0;
     const isIvory = selectedTheme === 'ivory';
-    const includeAudio = campVideoAudioToggle ? campVideoAudioToggle.checked : true;
+    const audioMode = selectedAudioMode || 'voice';
 
     // Pre-scale background images once & reuse across subsequent renders
     if (!cachedScaledAssets) {
@@ -2418,17 +2532,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
       if (campVideoProgressText) {
         let label = '1498 കാപ്പാട് ചരിത്രം...';
-        if (elapsedSec >= 5.2 && elapsedSec < 10.8) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവ...';
-        else if (elapsedSec >= 10.8 && elapsedSec < 16.2) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ...';
-        else if (elapsedSec >= 16.2 && elapsedSec < 21.3) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
-        else if (elapsedSec >= 21.3) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
+        if (elapsedSec >= 5.8 && elapsedSec < 11.1) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവ...';
+        else if (elapsedSec >= 11.1 && elapsedSec < 16.9) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ...';
+        else if (elapsedSec >= 16.9 && elapsedSec < 22.2) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
+        else if (elapsedSec >= 22.2) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
         campVideoProgressText.textContent = `${pct}% • ${label}`;
       }
     };
 
     let resultVideo = null;
 
-    // Tier 1: Ultra-Fast Offline WebCodecs Render (finishes 30s MP4 in ~2-5 seconds!)
+    // Tier 1: Ultra-Fast Offline WebCodecs Render with direct ADTS AAC audio (~4-6 seconds!)
     try {
       resultVideo = await renderVideoFastWebCodecs({
         canvas: campVideoCanvas,
@@ -2439,7 +2553,7 @@ document.addEventListener('DOMContentLoaded', () => {
         LOGICAL_H,
         TOTAL_DURATION_SEC,
         FPS,
-        includeAudio,
+        audioMode,
         assets,
         renderOpts,
         onProgress: updateProgressUI
@@ -2459,28 +2573,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (canRecord) {
         const videoStream = campVideoCanvas.captureStream(24);
-        if (includeAudio) {
+        if (audioMode !== 'mute') {
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
               audioCtx = new AudioCtx();
               if (audioCtx.state === 'suspended') await audioCtx.resume();
-              const resp = await fetch(`${ASSET_PREFIX}assets/theme-song.m4a`);
+              const audioUrl = audioMode === 'music'
+                ? `${ASSET_PREFIX}assets/campaign-music-30s.aac`
+                : `${ASSET_PREFIX}assets/campaign-voice-30s.aac`;
+              const resp = await fetch(audioUrl);
               const arrBuf = await resp.arrayBuffer();
               const audioBuf = await audioCtx.decodeAudioData(arrBuf);
               const dest = audioCtx.createMediaStreamDestination();
               audioSrc = audioCtx.createBufferSource();
               audioSrc.buffer = audioBuf;
-              audioSrc.loop = true;
-
-              const gain = audioCtx.createGain();
-              gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-              gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.7);
-              gain.gain.setValueAtTime(0.85, audioCtx.currentTime + TOTAL_DURATION_SEC - 1.5);
-              gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + TOTAL_DURATION_SEC);
-
-              audioSrc.connect(gain);
-              gain.connect(dest);
+              audioSrc.connect(dest);
               combinedStream = new MediaStream([
                 ...videoStream.getVideoTracks(),
                 ...dest.stream.getAudioTracks()
@@ -2508,7 +2616,7 @@ document.addEventListener('DOMContentLoaded', () => {
           };
           recorder.onstop = () => { if (recordingStoppedResolve) recordingStoppedResolve(); };
           recorder.start(250);
-          if (audioSrc) audioSrc.start(0, 0, TOTAL_DURATION_SEC + 0.2);
+          if (audioSrc) audioSrc.start(0, 0, TOTAL_DURATION_SEC + 0.1);
         } catch (recErr) {
           recorder = null;
           if (recordingStoppedResolve) recordingStoppedResolve();
@@ -2562,6 +2670,8 @@ document.addEventListener('DOMContentLoaded', () => {
       generatedVideoUrl = URL.createObjectURL(generatedVideoBlob);
 
       if (campVideoPlayer) {
+        campVideoPlayer.muted = false;
+        campVideoPlayer.volume = 1.0;
         campVideoPlayer.src = generatedVideoUrl;
         campVideoPlayer.style.display = 'block';
         campVideoPlayer.play().catch(() => {});
@@ -2571,7 +2681,9 @@ document.addEventListener('DOMContentLoaded', () => {
         campVideoDownloadLabel.textContent = `DOWNLOAD 30s VIDEO (.${generatedVideoExt.toUpperCase()})`;
       }
       if (campVideoStatusBadge) {
-        campVideoStatusBadge.textContent = '✨ നിങ്ങളുടെ 30 സെക്കന്റ് "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!';
+        campVideoStatusBadge.textContent = audioMode === 'mute'
+          ? '✨ നിങ്ങളുടെ 30 സെക്കന്റ് "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!'
+          : '✨ വോയിസും മ്യൂസിക്കും ചേർത്ത 30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!';
       }
       if (campVideoActions) campVideoActions.style.display = 'flex';
     } else {
