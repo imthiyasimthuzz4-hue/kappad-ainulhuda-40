@@ -45,7 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 600);
     }
 
-    // Direct invocation on user gesture unblocks audio smoothly
+    // Direct invocation on user gesture unblocks audio smoothly.
+    // Note: Theme song plays mandatorily at start; an announcement audio hook can precede it if added later.
     startThemeSong();
 
     // Start Smooth Automated Tour after brief intro
@@ -1025,5 +1026,1145 @@ document.addEventListener('DOMContentLoaded', () => {
       if (q) handleChatQuery(q);
     });
   });
+
+  /* ==========================================================================
+     14. Personalized Photo Campaign ("ഞാനും കാപ്പാടേക്ക് !" Frame Generator)
+     ========================================================================== */
+  const campShareLinkBtn = document.getElementById('campShareLinkBtn');
+  const campJoinedStats = document.getElementById('campJoinedStats');
+  const campaignForm = document.getElementById('campaignForm');
+  const campNameInput = document.getElementById('campName');
+  const campPlaceInput = document.getElementById('campPlace');
+  const campPhotoInput = document.getElementById('campPhotoInput');
+  const campUploadBox = document.getElementById('campUploadBox');
+  const campUploadThumb = document.getElementById('campUploadThumb');
+  const campUploadTitle = document.getElementById('campUploadTitle');
+  const campUploadHint = document.getElementById('campUploadHint');
+  const campThemeOptions = document.getElementById('campThemeOptions');
+  const campResultArea = document.getElementById('campResultArea');
+  const campResultCanvas = document.getElementById('campResultCanvas');
+  const campPreviewImg = document.getElementById('campPreviewImg');
+  const campDownloadBtn = document.getElementById('campDownloadBtn');
+  const campShareWaBtn = document.getElementById('campShareWaBtn');
+  const campResetBtn = document.getElementById('campResetBtn');
+
+  // Cropper Modal Elements
+  const cropModal = document.getElementById('cropModal');
+  const cropStageWrap = document.getElementById('cropStageWrap');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropZoomRange = document.getElementById('cropZoomRange');
+  const cropRotateBtn = document.getElementById('cropRotateBtn');
+  const cropCancelBtn = document.getElementById('cropCancelBtn');
+  const cropCancelFooterBtn = document.getElementById('cropCancelFooterBtn');
+  const cropConfirmBtn = document.getElementById('cropConfirmBtn');
+
+  let selectedTheme = 'navy';
+  let croppedPhotoDataUrl = '';
+  let generatedPosterDataUrl = '';
+
+  // Participant count persistence
+  const BASE_JOINED_COUNT = 412;
+  let extraJoined = parseInt(localStorage.getItem('ainulhuda_campaign_joined') || '0', 10) || 0;
+  function updateJoinedBadge() {
+    if (campJoinedStats) {
+      campJoinedStats.textContent = `JOINED ${BASE_JOINED_COUNT + extraJoined} | DEC 24–26, 2026`;
+    }
+  }
+  updateJoinedBadge();
+
+  // Share campaign link button
+  if (campShareLinkBtn) {
+    campShareLinkBtn.addEventListener('click', () => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}#photo-campaign`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
+      }
+      campShareLinkBtn.innerHTML = '<span>✓ Copied!</span>';
+      setTimeout(() => {
+        campShareLinkBtn.innerHTML = '<span>🔗 Share</span>';
+      }, 2200);
+    });
+  }
+
+  // Theme pills
+  if (campThemeOptions) {
+    campThemeOptions.addEventListener('click', (e) => {
+      const pill = e.target.closest('.camp-theme-pill');
+      if (!pill) return;
+      campThemeOptions.querySelectorAll('.camp-theme-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedTheme = pill.getAttribute('data-theme') || 'navy';
+      if (croppedPhotoDataUrl && campNameInput && campNameInput.value.trim() && campResultArea && campResultArea.style.display !== 'none') {
+        renderCampaignPoster();
+      }
+    });
+  }
+
+  // Interactive Canvas Square Cropper State
+  const cropState = {
+    img: null,
+    scale: 1,
+    baseScale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    rotationDeg: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0
+  };
+
+  function openCropModalWithFile(file) {
+    if (!file || !cropModal || !cropCanvas) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        cropState.img = img;
+        cropState.rotationDeg = 0;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        const size = cropCanvas.width;
+        const minSide = Math.min(img.width, img.height);
+        // Fit crop box (82% of stage) cleanly
+        cropState.baseScale = (size * 0.82) / Math.max(1, minSide);
+        cropState.scale = 1;
+        if (cropZoomRange) cropZoomRange.value = '1';
+        cropModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        drawCropStage();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function closeCropModal() {
+    if (cropModal) cropModal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function drawCropStage() {
+    if (!cropCanvas || !cropState.img) return;
+    const ctx = cropCanvas.getContext('2d');
+    const w = cropCanvas.width;
+    const h = cropCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w / 2 + cropState.offsetX, h / 2 + cropState.offsetY);
+    ctx.rotate((cropState.rotationDeg * Math.PI) / 180);
+    const totalScale = cropState.baseScale * cropState.scale;
+    ctx.scale(totalScale, totalScale);
+    ctx.drawImage(cropState.img, -cropState.img.width / 2, -cropState.img.height / 2);
+    ctx.restore();
+  }
+
+  function exportCroppedSquare(outSize = 600) {
+    if (!cropState.img || !cropCanvas) return '';
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outSize;
+    outCanvas.height = outSize;
+    const ctx = outCanvas.getContext('2d');
+
+    const stageSize = cropCanvas.width;
+    const frameSize = stageSize * 0.82;
+    const ratio = outSize / frameSize;
+
+    ctx.fillStyle = '#0A1120';
+    ctx.fillRect(0, 0, outSize, outSize);
+    ctx.save();
+    ctx.translate(outSize / 2 + cropState.offsetX * ratio, outSize / 2 + cropState.offsetY * ratio);
+    ctx.rotate((cropState.rotationDeg * Math.PI) / 180);
+    const totalScale = cropState.baseScale * cropState.scale * ratio;
+    ctx.scale(totalScale, totalScale);
+    ctx.drawImage(cropState.img, -cropState.img.width / 2, -cropState.img.height / 2);
+    ctx.restore();
+
+    return outCanvas.toDataURL('image/png');
+  }
+
+  if (campUploadBox && campPhotoInput) {
+    campUploadBox.addEventListener('click', () => campPhotoInput.click());
+    campUploadBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        campPhotoInput.click();
+      }
+    });
+    campPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        openCropModalWithFile(file);
+      }
+      campPhotoInput.value = '';
+    });
+  }
+
+  // Cropper Pointer & Wheel Interactions
+  if (cropStageWrap) {
+    cropStageWrap.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      try { cropStageWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    cropStageWrap.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      const rect = cropStageWrap.getBoundingClientRect();
+      const scaleFactor = cropCanvas ? cropCanvas.width / Math.max(1, rect.width) : 1;
+      cropState.offsetX += (e.clientX - cropState.lastX) * scaleFactor;
+      cropState.offsetY += (e.clientY - cropState.lastY) * scaleFactor;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      drawCropStage();
+    });
+    const endDrag = () => { cropState.dragging = false; };
+    cropStageWrap.addEventListener('pointerup', endDrag);
+    cropStageWrap.addEventListener('pointercancel', endDrag);
+    cropStageWrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const nextZoom = Math.min(3, Math.max(1, cropState.scale + (e.deltaY < 0 ? 0.1 : -0.1)));
+      cropState.scale = nextZoom;
+      if (cropZoomRange) cropZoomRange.value = String(nextZoom.toFixed(2));
+      drawCropStage();
+    }, { passive: false });
+  }
+
+  if (cropZoomRange) {
+    cropZoomRange.addEventListener('input', () => {
+      cropState.scale = parseFloat(cropZoomRange.value) || 1;
+      drawCropStage();
+    });
+  }
+
+  if (cropRotateBtn) {
+    cropRotateBtn.addEventListener('click', () => {
+      cropState.rotationDeg = (cropState.rotationDeg + 90) % 360;
+      drawCropStage();
+    });
+  }
+
+  if (cropCancelBtn) cropCancelBtn.addEventListener('click', closeCropModal);
+  if (cropCancelFooterBtn) cropCancelFooterBtn.addEventListener('click', closeCropModal);
+
+  if (cropConfirmBtn) {
+    cropConfirmBtn.addEventListener('click', () => {
+      croppedPhotoDataUrl = exportCroppedSquare(600);
+      if (croppedPhotoDataUrl && campUploadBox && campUploadThumb) {
+        campUploadBox.classList.add('has-image');
+        campUploadThumb.innerHTML = `<img src="${croppedPhotoDataUrl}" alt="Selected Portrait">`;
+        if (campUploadTitle) campUploadTitle.textContent = 'Photo Selected';
+        if (campUploadHint) campUploadHint.textContent = 'Tap to change or re-crop photo';
+      }
+      closeCropModal();
+    });
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderCampaignPoster(incrementCounter = false) {
+    if (!campResultCanvas || !croppedPhotoDataUrl) return;
+    const nameVal = (campNameInput ? campNameInput.value.trim() : '') || 'Well-Wisher';
+    const placeVal = campPlaceInput ? campPlaceInput.value.trim() : '';
+
+    const portraitImg = new Image();
+    portraitImg.onload = () => {
+      const W = 1080;
+      const H = 1350;
+      campResultCanvas.width = W;
+      campResultCanvas.height = H;
+      const ctx = campResultCanvas.getContext('2d');
+      const isIvory = selectedTheme === 'ivory';
+
+      // 1. Background Canvas
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isIvory) {
+        bgGrad.addColorStop(0, '#FFFDF7');
+        bgGrad.addColorStop(0.55, '#F8F4E8');
+        bgGrad.addColorStop(1, '#EFE7D1');
+      } else {
+        bgGrad.addColorStop(0, '#070E1E');
+        bgGrad.addColorStop(0.55, '#0D1B36');
+        bgGrad.addColorStop(1, '#060B17');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Golden Radial Glow behind Portrait
+      const glow = ctx.createRadialGradient(W / 2, 650, 40, W / 2, 650, 460);
+      glow.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.16)' : 'rgba(238, 208, 116, 0.22)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Outer Ornamental Double Border
+      ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
+      ctx.lineWidth = 6;
+      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
+      ctx.stroke();
+
+      ctx.strokeStyle = isIvory ? 'rgba(10, 17, 32, 0.22)' : 'rgba(238, 208, 116, 0.35)';
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 28);
+      ctx.stroke();
+
+      // 3. Top Heritage Crest & Institution Titles
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
+      ctx.font = '800 24px Montserrat, sans-serif';
+      ctx.fillText('1986 – 2026  •  40TH ANNIVERSARY & CONVOCATION', W / 2, 108);
+
+      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
+      ctx.font = '800 34px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 162);
+
+      ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
+      ctx.font = '700 22px Montserrat, sans-serif';
+      ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 202);
+
+      // Divider rule
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 228);
+      ctx.lineTo(W - 220, 228);
+      ctx.stroke();
+
+      // 4. Main Proclamation Headline ("ഞാനും കാപ്പാടേക്ക് !")
+      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
+      ctx.font = '800 68px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഞാനും കാപ്പാടേക്ക് !', W / 2, 315);
+
+      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
+      ctx.font = '700 24px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളന വിളംബരം', W / 2, 362);
+
+      // 5. Circular Framed User Portrait with Golden Ring
+      const cx = W / 2;
+      const cy = 625;
+      const radius = 215;
+
+      // Outer halo ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Inner gold ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+      ctx.fillStyle = isIvory ? '#B48B28' : '#EED074';
+      ctx.fill();
+
+      // Clip & draw portrait
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(portraitImg, cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      // "40" Golden Crest Badge on top-right of circle
+      ctx.beginPath();
+      ctx.arc(cx + 158, cy - 155, 42, 0, Math.PI * 2);
+      ctx.fillStyle = '#0A1120';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#EED074';
+      ctx.stroke();
+      ctx.fillStyle = '#EED074';
+      ctx.font = '900 30px Montserrat, sans-serif';
+      ctx.fillText('40', cx + 158, cy - 144);
+
+      // 6. User Nameplate Pill
+      const plateW = 780;
+      const plateH = placeVal ? 136 : 104;
+      const plateX = (W - plateW) / 2;
+      const plateY = 895;
+
+      ctx.fillStyle = isIvory ? '#0A1120' : '#FFFFFF';
+      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
+      ctx.fill();
+
+      ctx.strokeStyle = '#EED074';
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
+      ctx.stroke();
+
+      ctx.fillStyle = isIvory ? '#EED074' : '#0A1120';
+      ctx.font = '800 42px Montserrat, "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 62 : 66), 710);
+
+      if (placeVal) {
+        ctx.fillStyle = isIvory ? '#FFFFFF' : '#1E3A6E';
+        ctx.font = '700 26px Montserrat, "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(placeVal, W / 2, plateY + 106, 710);
+      }
+
+      // 7. Bottom Event Dates & Venue Strip
+      const footY = 1095;
+      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.14)';
+      drawRoundedRect(ctx, 110, footY, W - 220, 128, 22);
+      ctx.fill();
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.55)';
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 110, footY, W - 220, 128, 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 34px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, footY + 54);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് • കാപ്പാട്, കോഴിക്കോട്', W / 2, footY + 98);
+
+      // Footer note
+      ctx.fillStyle = isIvory ? '#475569' : '#94A3B8';
+      ctx.font = '600 19px Montserrat, sans-serif';
+      ctx.fillText('KAPPAD AINUL HUDA ORPHANAGE & JAMIA AINUL HUDA', W / 2, 1280);
+
+      generatedPosterDataUrl = campResultCanvas.toDataURL('image/png');
+      if (campPreviewImg) campPreviewImg.src = generatedPosterDataUrl;
+      if (campResultArea) {
+        campResultArea.style.display = 'block';
+        campResultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (incrementCounter) {
+        extraJoined += 1;
+        localStorage.setItem('ainulhuda_campaign_joined', String(extraJoined));
+        updateJoinedBadge();
+      }
+    };
+    portraitImg.src = croppedPhotoDataUrl;
+  }
+
+  if (campaignForm) {
+    campaignForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = campNameInput ? campNameInput.value.trim() : '';
+      if (!nameVal) {
+        if (campNameInput) campNameInput.focus();
+        return;
+      }
+      if (!croppedPhotoDataUrl) {
+        alert('ദയവായി നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Please upload and crop your photo first).');
+        if (campPhotoInput) campPhotoInput.click();
+        return;
+      }
+      renderCampaignPoster(true);
+    });
+  }
+
+  if (campDownloadBtn) {
+    campDownloadBtn.addEventListener('click', () => {
+      if (!generatedPosterDataUrl) return;
+      const safeName = ((campNameInput && campNameInput.value.trim()) || 'kappad-ainul-huda')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '') || 'poster';
+      const a = document.createElement('a');
+      a.href = generatedPosterDataUrl;
+      a.download = `njanum-kappadekku-${safeName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  }
+
+  if (campShareWaBtn) {
+    campShareWaBtn.addEventListener('click', async () => {
+      const shareText = `*ഞാനും കാപ്പാടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nനിങ്ങളുടെ പേരും ഫോട്ടോയും നൽകി വിളംബരത്തിൽ പങ്കുചേരൂ:\n${window.location.href.split('#')[0]}#photo-campaign`;
+
+      // Try native Web Share with PNG image on mobile devices
+      if (navigator.share && generatedPosterDataUrl) {
+        try {
+          const res = await fetch(generatedPosterDataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], 'njanum-kappadekku.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'ഞാനും കാപ്പാടേക്ക് ! • Kappad Ainul Huda 40th Anniversary',
+              text: shareText,
+              files: [file]
+            });
+            return;
+          }
+        } catch (err) {
+          // Fallback to WhatsApp link below
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (campResetBtn) {
+    campResetBtn.addEventListener('click', () => {
+      if (campResultArea) campResultArea.style.display = 'none';
+      if (campPhotoInput) campPhotoInput.click();
+    });
+  }
+
+  /* ==========================================================================
+     15. Personalized Campaign Status Video Generator ("ഞാനും കാപ്പാടേക്ക് !")
+     ========================================================================== */
+  const campGenerateVideoBtn = document.getElementById('campGenerateVideoBtn');
+  const campQuickVideoBtn = document.getElementById('campQuickVideoBtn');
+  const campVideoAudioToggle = document.getElementById('campVideoAudioToggle');
+  const campVideoArea = document.getElementById('campVideoArea');
+  const campVideoStatusBadge = document.getElementById('campVideoStatusBadge');
+  const campVideoProgressWrap = document.getElementById('campVideoProgressWrap');
+  const campVideoProgressFill = document.getElementById('campVideoProgressFill');
+  const campVideoProgressText = document.getElementById('campVideoProgressText');
+  const campVideoCanvas = document.getElementById('campVideoCanvas');
+  const campVideoPlayer = document.getElementById('campVideoPlayer');
+  const campVideoActions = document.getElementById('campVideoActions');
+  const campVideoDownloadBtn = document.getElementById('campVideoDownloadBtn');
+  const campVideoDownloadLabel = document.getElementById('campVideoDownloadLabel');
+  const campVideoShareBtn = document.getElementById('campVideoShareBtn');
+  const campVideoReplayBtn = document.getElementById('campVideoReplayBtn');
+
+  let generatedVideoBlob = null;
+  let generatedVideoUrl = '';
+  let generatedVideoExt = 'webm';
+  let isRenderingCampaignVideo = false;
+
+  function clamp01(v) {
+    return Math.min(1, Math.max(0, v));
+  }
+
+  function easeOutCubic(t) {
+    const x = clamp01(t);
+    return 1 - Math.pow(1 - x, 3);
+  }
+
+  function easeInOutQuad(t) {
+    const x = clamp01(t);
+    return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  }
+
+  function loadImageAsset(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawCoverImage(ctx, img, W, H, zoom = 1, panX = 0, panY = 0) {
+    if (!img || !img.width || !img.height) return;
+    const scale = Math.max(W / img.width, H / img.height) * zoom;
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    const dx = (W - dw) / 2 + panX;
+    const dy = (H - dh) / 2 + panY;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function pickSupportedVideoMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ];
+    for (const mime of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function renderVideoFrame(ctx, W, H, elapsedSec, assets, opts) {
+    const { coastImg, campusImg, portraitImg } = assets;
+    const { nameVal, placeVal, isIvory } = opts;
+
+    // Clear canvas with Deep Navy base
+    ctx.fillStyle = '#070E1E';
+    ctx.fillRect(0, 0, W, H);
+
+    // ------------------------------------------------------------------------
+    // SCENE 1 (0.0s - 2.4s): 1498 Historic Kappad Coast & Sailing Ships
+    // ------------------------------------------------------------------------
+    if (elapsedSec < 2.55) {
+      const p1 = clamp01(elapsedSec / 2.4);
+      const alpha1 = elapsedSec < 2.0 ? clamp01(elapsedSec / 0.4) : 1 - clamp01((elapsedSec - 2.0) / 0.55);
+      ctx.save();
+      ctx.globalAlpha = alpha1;
+      if (coastImg) {
+        drawCoverImage(ctx, coastImg, W, H, 1.06 + p1 * 0.1, -18 + p1 * 36, 0);
+      }
+      const grad1 = ctx.createLinearGradient(0, 0, 0, H);
+      grad1.addColorStop(0, 'rgba(7, 14, 30, 0.72)');
+      grad1.addColorStop(0.45, 'rgba(7, 14, 30, 0.35)');
+      grad1.addColorStop(1, 'rgba(7, 14, 30, 0.92)');
+      ctx.fillStyle = grad1;
+      ctx.fillRect(0, 0, W, H);
+
+      const textUp = (1 - easeOutCubic(elapsedSec / 0.75)) * 28;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 24px Montserrat, sans-serif';
+      ctx.fillText('1498 • KAPPAD MARITIME HERITAGE', W / 2, 310 + textUp);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 44px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ചരിത്രമുറങ്ങുന്ന കാപ്പാട് തീരം', W / 2, 390 + textUp);
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '700 28px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('വിദേശ കപ്പലുകൾ നങ്കൂരമിട്ട മണ്ണിൽ...', W / 2, 960 - textUp * 0.5);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '700 24px Montserrat, sans-serif';
+      ctx.fillText('FROM THE SHORES OF 1498 TO 1986', W / 2, 1015 - textUp * 0.5);
+      ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // SCENE 2 (2.0s - 4.7s): Ainul Huda Campus & 40th Anniversary Reveal
+    // ------------------------------------------------------------------------
+    if (elapsedSec >= 2.0 && elapsedSec < 4.95) {
+      const localT = elapsedSec - 2.0;
+      const alpha2 = localT < 0.5 ? clamp01(localT / 0.5) : (elapsedSec > 4.4 ? 1 - clamp01((elapsedSec - 4.4) / 0.55) : 1);
+      const p2 = clamp01(localT / 2.8);
+      ctx.save();
+      ctx.globalAlpha = alpha2;
+      if (campusImg) {
+        drawCoverImage(ctx, campusImg, W, H, 1.12 - p2 * 0.08, 12 - p2 * 24, 0);
+      }
+      const grad2 = ctx.createLinearGradient(0, 0, 0, H);
+      grad2.addColorStop(0, 'rgba(7, 14, 30, 0.85)');
+      grad2.addColorStop(0.5, 'rgba(10, 17, 32, 0.62)');
+      grad2.addColorStop(1, 'rgba(7, 14, 30, 0.94)');
+      ctx.fillStyle = grad2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Zooming 40 Emblem Crest
+      const crestScale = 0.72 + easeOutCubic(localT / 0.7) * 0.28;
+      ctx.save();
+      ctx.translate(W / 2, 415);
+      ctx.scale(crestScale, crestScale);
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.fillStyle = '#0A1120';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#EED074';
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#EED074';
+      ctx.font = '900 72px Montserrat, sans-serif';
+      ctx.fillText('40', 0, 24);
+      ctx.restore();
+
+      const slide2 = (1 - easeOutCubic(localT / 0.85)) * 24;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.fillText('1986 – 2026 • RUBY JUBILEE', W / 2, 555 + slide2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 38px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 620 + slide2);
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '700 26px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ജാമിഅ: ഐനുൽ ഹുദാ • ഹസനി സനദ് ദാനം', W / 2, 675 + slide2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 30px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1020 - slide2 * 0.4);
+      ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // SCENE 3 (4.4s - 9.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാടേക്ക് !"
+    // ------------------------------------------------------------------------
+    if (elapsedSec >= 4.4) {
+      const localT = elapsedSec - 4.4;
+      const enterAlpha = clamp01(localT / 0.55);
+
+      ctx.save();
+      ctx.globalAlpha = enterAlpha;
+
+      // Rich Final Card Backdrop
+      const finGrad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isIvory) {
+        finGrad.addColorStop(0, '#FFFDF7');
+        finGrad.addColorStop(0.6, '#F8F4E8');
+        finGrad.addColorStop(1, '#EDE4CA');
+      } else {
+        finGrad.addColorStop(0, '#070E1E');
+        finGrad.addColorStop(0.55, '#0E1D3B');
+        finGrad.addColorStop(1, '#060B17');
+      }
+      ctx.fillStyle = finGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Center Golden Radial Aura
+      const aura = ctx.createRadialGradient(W / 2, 470, 20, W / 2, 470, 380);
+      aura.addColorStop(0, isIvory ? 'rgba(217, 165, 32, 0.2)' : 'rgba(238, 208, 116, 0.26)');
+      aura.addColorStop(1, 'transparent');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Animated Golden Sparkles around frame
+      for (let i = 0; i < 16; i++) {
+        const angle = (i / 16) * Math.PI * 2 + elapsedSec * 0.45;
+        const rad = 240 + (i % 3) * 55;
+        const sx = W / 2 + Math.cos(angle) * rad;
+        const sy = 480 + Math.sin(angle) * rad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.2 + (i % 3), 0, Math.PI * 2);
+        ctx.fillStyle = isIvory ? 'rgba(180, 139, 40, 0.45)' : 'rgba(238, 208, 116, 0.55)';
+        ctx.fill();
+      }
+
+      // Ornamental Double Gold Frame
+      ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
+      ctx.lineWidth = 4;
+      drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 30);
+      ctx.stroke();
+
+      ctx.strokeStyle = isIvory ? 'rgba(10, 17, 32, 0.2)' : 'rgba(238, 208, 116, 0.32)';
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 24);
+      ctx.stroke();
+
+      // Top Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isIvory ? '#0A1120' : '#EED074';
+      ctx.font = '800 18px Montserrat, sans-serif';
+      ctx.fillText('1986 – 2026  •  40TH ANNIVERSARY', W / 2, 86);
+
+      ctx.fillStyle = isIvory ? '#1E3A6E' : '#FFFFFF';
+      ctx.font = '800 28px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ യതീംഖാന കാപ്പാട്', W / 2, 132);
+
+      ctx.fillStyle = isIvory ? '#475569' : '#CBD5E1';
+      ctx.font = '700 15px Montserrat, sans-serif';
+      ctx.fillText('KHAZI KUNHI HASSAN MUSLIYAR JAMIA AINUL HUDA', W / 2, 162);
+
+      // Animated User Portrait Reveal (zoom-in ease)
+      const picScale = 0.78 + easeOutCubic(localT / 0.85) * 0.22;
+      const cx = W / 2;
+      const cy = 430;
+      const radius = 175 * picScale;
+
+      // Rotating dashed outer orbit ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(elapsedSec * 0.35);
+      ctx.beginPath();
+      ctx.setLineDash([14, 10]);
+      ctx.arc(0, 0, radius + 16, 0, Math.PI * 2);
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Solid inner gold ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+      ctx.fillStyle = isIvory ? '#B48B28' : '#EED074';
+      ctx.fill();
+
+      // Circular portrait clip
+      if (portraitImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(portraitImg, cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
+      // Pop-in "40" Badge on portrait
+      const badgePop = easeOutCubic((localT - 0.35) / 0.45);
+      if (badgePop > 0) {
+        ctx.save();
+        ctx.translate(cx + 128 * picScale, cy - 128 * picScale);
+        ctx.scale(badgePop, badgePop);
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#0A1120';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#EED074';
+        ctx.stroke();
+        ctx.fillStyle = '#EED074';
+        ctx.font = '900 24px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('40', 0, 9);
+        ctx.restore();
+      }
+
+      // User Nameplate Pill Slides Up
+      const plateSlide = (1 - easeOutCubic((localT - 0.4) / 0.65)) * 35;
+      const plateAlpha = clamp01((localT - 0.3) / 0.5);
+      ctx.save();
+      ctx.globalAlpha = enterAlpha * plateAlpha;
+      const plateW = 580;
+      const plateH = placeVal ? 114 : 86;
+      const plateX = (W - plateW) / 2;
+      const plateY = 655 + plateSlide;
+
+      ctx.fillStyle = isIvory ? '#0A1120' : '#FFFFFF';
+      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#EED074';
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 20);
+      ctx.stroke();
+
+      ctx.fillStyle = isIvory ? '#EED074' : '#0A1120';
+      ctx.font = '800 32px Montserrat, "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(nameVal, W / 2, plateY + (placeVal ? 50 : 54), 530);
+
+      if (placeVal) {
+        ctx.fillStyle = isIvory ? '#FFFFFF' : '#1E3A6E';
+        ctx.font = '700 21px Montserrat, "Noto Sans Malayalam", sans-serif';
+        ctx.fillText(placeVal, W / 2, plateY + 88, 530);
+      }
+      ctx.restore();
+
+      // GRAND FINALE: "ഞാനും കാപ്പാടേക്ക് !" (Rises Heroically at End)
+      const heroT = clamp01((localT - 0.95) / 0.75);
+      const heroEase = easeOutCubic(heroT);
+      const heroScale = 0.8 + heroEase * 0.2;
+      const pulse = localT > 1.7 ? 1 + Math.sin((localT - 1.7) * 4.5) * 0.025 : 1;
+
+      ctx.save();
+      ctx.globalAlpha = enterAlpha * heroEase;
+      ctx.translate(W / 2, 920);
+      ctx.scale(heroScale * pulse, heroScale * pulse);
+
+      // Gold Glow Strip Behind Main Slogan
+      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(238, 208, 116, 0.14)';
+      drawRoundedRect(ctx, -310, -78, 620, 134, 24);
+      ctx.fill();
+      ctx.strokeStyle = isIvory ? '#B48B28' : '#EED074';
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, -310, -78, 620, 134, 24);
+      ctx.stroke();
+
+      ctx.fillStyle = isIvory ? '#EED074' : '#EED074';
+      ctx.font = '800 54px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഞാനും കാപ്പാടേക്ക് !', 0, 2);
+
+      ctx.fillStyle = isIvory ? '#FFFFFF' : '#FFFFFF';
+      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഹസനി സനദ് ദാന മഹാ സമ്മേളനത്തിലേക്ക് സ്വാഗതം', 0, 38);
+      ctx.restore();
+
+      // Bottom Event Date Bar
+      const footAlpha = clamp01((localT - 1.1) / 0.6);
+      ctx.save();
+      ctx.globalAlpha = enterAlpha * footAlpha;
+      ctx.fillStyle = isIvory ? '#0A1120' : 'rgba(255, 255, 255, 0.08)';
+      drawRoundedRect(ctx, 84, 1082, W - 168, 112, 18);
+      ctx.fill();
+      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.45)';
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, 84, 1082, W - 168, 112, 18);
+      ctx.stroke();
+
+      ctx.fillStyle = '#EED074';
+      ctx.font = '800 28px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('2026 ഡിസംബർ 24, 25, 26', W / 2, 1130);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 20px "Noto Sans Malayalam", Montserrat, sans-serif';
+      ctx.fillText('ഐനുൽ ഹുദാ കാമ്പസ് • കാപ്പാട്, കോഴിക്കോട്', W / 2, 1168);
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
+  async function generateCampaignStatusVideo() {
+    if (isRenderingCampaignVideo) return;
+    const nameVal = campNameInput ? campNameInput.value.trim() : '';
+    const placeVal = campPlaceInput ? campPlaceInput.value.trim() : '';
+
+    if (!nameVal) {
+      if (campNameInput) campNameInput.focus();
+      alert('ദയവായി നിങ്ങളുടെ പേര് നൽകുക (Please enter your Name first).');
+      return;
+    }
+    if (!croppedPhotoDataUrl) {
+      alert('ദയവായി നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Please upload and crop your photo first).');
+      if (campPhotoInput) campPhotoInput.click();
+      return;
+    }
+
+    isRenderingCampaignVideo = true;
+    if (campGenerateVideoBtn) campGenerateVideoBtn.disabled = true;
+    if (campQuickVideoBtn) campQuickVideoBtn.disabled = true;
+
+    if (campVideoArea) {
+      campVideoArea.style.display = 'block';
+      campVideoArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (campVideoActions) campVideoActions.style.display = 'none';
+    if (campVideoProgressWrap) campVideoProgressWrap.style.display = 'block';
+    if (campVideoCanvas) campVideoCanvas.style.display = 'block';
+    if (campVideoPlayer) {
+      campVideoPlayer.style.display = 'none';
+      campVideoPlayer.removeAttribute('src');
+    }
+    if (campVideoStatusBadge) {
+      campVideoStatusBadge.textContent = '🎬 "ഞാനും കാപ്പാടേക്ക് !" വീഡിയോ തയ്യാറാക്കുന്നു... (9 സെക്കന്റ്)';
+    }
+
+    // Load scene images concurrently
+    const [coastImg, campusImg, portraitImg] = await Promise.all([
+      loadImageAsset('assets/kappad-maritime-panorama.jpg'),
+      loadImageAsset('assets/campus-courtyard.jpg'),
+      loadImageAsset(croppedPhotoDataUrl)
+    ]);
+
+    const W = 720;
+    const H = 1280;
+    campVideoCanvas.width = W;
+    campVideoCanvas.height = H;
+    const ctx = campVideoCanvas.getContext('2d');
+    const isIvory = selectedTheme === 'ivory';
+    const includeAudio = campVideoAudioToggle ? campVideoAudioToggle.checked : true;
+
+    // Optional Theme Song Audio Track Mixed into Stream
+    let audioCtx = null;
+    let audioSrc = null;
+    let combinedStream = null;
+    const mimeType = pickSupportedVideoMime();
+    const canRecord = Boolean(mimeType && typeof campVideoCanvas.captureStream === 'function');
+
+    if (canRecord) {
+      const videoStream = campVideoCanvas.captureStream(30);
+      if (includeAudio) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') {
+              await audioCtx.resume();
+            }
+            const resp = await fetch('assets/theme-song.m4a');
+            const arrBuf = await resp.arrayBuffer();
+            const audioBuf = await audioCtx.decodeAudioData(arrBuf);
+            const dest = audioCtx.createMediaStreamDestination();
+            audioSrc = audioCtx.createBufferSource();
+            audioSrc.buffer = audioBuf;
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.5);
+            gain.gain.setValueAtTime(0.85, audioCtx.currentTime + 8.1);
+            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 9.0);
+
+            audioSrc.connect(gain);
+            gain.connect(dest);
+            // Also play gently so user hears the video soundtrack while creating
+            const monitorGain = audioCtx.createGain();
+            monitorGain.gain.value = 0.25;
+            gain.connect(monitorGain);
+            monitorGain.connect(audioCtx.destination);
+
+            combinedStream = new MediaStream([
+              ...videoStream.getVideoTracks(),
+              ...dest.stream.getAudioTracks()
+            ]);
+          }
+        } catch (err) {
+          combinedStream = videoStream;
+        }
+      } else {
+        combinedStream = videoStream;
+      }
+      if (!combinedStream) combinedStream = videoStream;
+    }
+
+    const chunks = [];
+    let recorder = null;
+    let recordingStoppedResolve = null;
+    const recordingDonePromise = canRecord
+      ? new Promise((resolve) => { recordingStoppedResolve = resolve; })
+      : Promise.resolve();
+
+    if (canRecord && combinedStream) {
+      try {
+        recorder = new MediaRecorder(combinedStream, {
+          mimeType,
+          videoBitsPerSecond: 2600000
+        });
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        recorder.onstop = () => {
+          if (recordingStoppedResolve) recordingStoppedResolve();
+        };
+        recorder.start(250);
+        if (audioSrc) {
+          audioSrc.start(0, 0, 9.1);
+        }
+      } catch (recErr) {
+        recorder = null;
+        if (recordingStoppedResolve) recordingStoppedResolve();
+      }
+    }
+
+    const TOTAL_DURATION_SEC = 9.0;
+    const startTime = performance.now();
+
+    await new Promise((resolveAnim) => {
+      function tick(now) {
+        const elapsedSec = Math.min(TOTAL_DURATION_SEC, (now - startTime) / 1000);
+        const pct = Math.min(100, Math.round((elapsedSec / TOTAL_DURATION_SEC) * 100));
+
+        renderVideoFrame(ctx, W, H, elapsedSec, { coastImg, campusImg, portraitImg }, {
+          nameVal,
+          placeVal,
+          isIvory
+        });
+
+        if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
+        if (campVideoProgressText) {
+          let label = 'Preparing 1498 Coastline...';
+          if (elapsedSec >= 2.2 && elapsedSec < 4.5) label = 'Ainul Huda 40th Heritage...';
+          else if (elapsedSec >= 4.5 && elapsedSec < 6.4) label = 'Adding Your Portrait & Name...';
+          else if (elapsedSec >= 6.4) label = 'Finale: "ഞാനും കാപ്പാടേക്ക് !"...';
+          campVideoProgressText.textContent = `${pct}% • ${label}`;
+        }
+
+        if (elapsedSec < TOTAL_DURATION_SEC) {
+          requestAnimationFrame(tick);
+        } else {
+          resolveAnim();
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+    }
+    if (audioSrc) {
+      try { audioSrc.stop(); } catch (e) {}
+    }
+    if (audioCtx) {
+      try { await audioCtx.close(); } catch (e) {}
+    }
+    await recordingDonePromise;
+
+    if (chunks.length > 0) {
+      const actualMime = recorder.mimeType || mimeType || 'video/webm';
+      generatedVideoExt = actualMime.includes('mp4') ? 'mp4' : 'webm';
+      generatedVideoBlob = new Blob(chunks, { type: actualMime });
+      if (generatedVideoUrl) URL.revokeObjectURL(generatedVideoUrl);
+      generatedVideoUrl = URL.createObjectURL(generatedVideoBlob);
+
+      if (campVideoPlayer) {
+        campVideoPlayer.src = generatedVideoUrl;
+        campVideoPlayer.style.display = 'block';
+        campVideoPlayer.play().catch(() => {});
+      }
+      if (campVideoCanvas) campVideoCanvas.style.display = 'none';
+      if (campVideoDownloadLabel) {
+        campVideoDownloadLabel.textContent = `DOWNLOAD VIDEO (.${generatedVideoExt.toUpperCase()})`;
+      }
+      if (campVideoStatusBadge) {
+        campVideoStatusBadge.textContent = '✨ നിങ്ങളുടെ "ഞാനും കാപ്പാടേക്ക് !" വീഡിയോ തയ്യാറായി!';
+      }
+      if (campVideoActions) campVideoActions.style.display = 'flex';
+    } else {
+      if (campVideoStatusBadge) {
+        campVideoStatusBadge.textContent = '🎬 ലൈവ് ആനിമേഷൻ പ്രിവ്യൂ പൂർത്തിയായി!';
+      }
+      if (campVideoActions) campVideoActions.style.display = 'flex';
+    }
+
+    if (campVideoProgressWrap) campVideoProgressWrap.style.display = 'none';
+    extraJoined += 1;
+    localStorage.setItem('ainulhuda_campaign_joined', String(extraJoined));
+    updateJoinedBadge();
+
+    isRenderingCampaignVideo = false;
+    if (campGenerateVideoBtn) campGenerateVideoBtn.disabled = false;
+    if (campQuickVideoBtn) campQuickVideoBtn.disabled = false;
+  }
+
+  if (campGenerateVideoBtn) {
+    campGenerateVideoBtn.addEventListener('click', generateCampaignStatusVideo);
+  }
+
+  if (campQuickVideoBtn) {
+    campQuickVideoBtn.addEventListener('click', generateCampaignStatusVideo);
+  }
+
+  if (campVideoReplayBtn) {
+    campVideoReplayBtn.addEventListener('click', generateCampaignStatusVideo);
+  }
+
+  if (campVideoDownloadBtn) {
+    campVideoDownloadBtn.addEventListener('click', () => {
+      if (!generatedVideoUrl) return;
+      const safeName = ((campNameInput && campNameInput.value.trim()) || 'kappad-ainul-huda')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '') || 'status-video';
+      const a = document.createElement('a');
+      a.href = generatedVideoUrl;
+      a.download = `njanum-kappadekku-${safeName}.${generatedVideoExt}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  }
+
+  if (campVideoShareBtn) {
+    campVideoShareBtn.addEventListener('click', async () => {
+      const shareText = `*ഞാനും കാപ്പാടേക്ക് !*\nഐനുൽ ഹുദാ 40-ാം വാർഷികവും ഹസനി സനദ് ദാന സമ്മേളനവും\n2026 ഡിസംബർ 24, 25, 26 • കാപ്പാട്\n\nനിങ്ങളുടെ ഫോട്ടോയും പേരും ചേർത്ത് സ്റ്റാറ്റസ് വീഡിയോയും പോസ്റ്ററും നിർമ്മിക്കൂ:\n${window.location.href.split('#')[0]}#photo-campaign`;
+
+      if (navigator.share && generatedVideoBlob) {
+        try {
+          const mime = generatedVideoBlob.type || (generatedVideoExt === 'mp4' ? 'video/mp4' : 'video/webm');
+          const file = new File([generatedVideoBlob], `njanum-kappadekku.${generatedVideoExt}`, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'ഞാനും കാപ്പാടേക്ക് ! • Status Video',
+              text: shareText,
+              files: [file]
+            });
+            return;
+          }
+        } catch (err) {
+          // Fallback to WhatsApp text share
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+    });
+  }
 
 });

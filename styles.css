@@ -6663,3 +6663,1003 @@ select option {
 .stat-box .stat-text {
   color: #F8FAFC !important;
 }
+
+/* ==========================================================================
+   PROCLAMATION ANNOUNCEMENT (PRELOADER + HERO) & PHOTO CAMPAIGN SECTION
+   ========================================================================== */
+.preloader-announcement-pill {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.42rem 1rem;
+  border-radius: 999px;
+  background: rgba(238, 208, 116, 0.14);
+  border: 1px solid rgba(238, 208, 116, 0.5);
+  color: #EED074;
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hero-announcement-banner {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto 1.6rem;
+  background: linear-gradient(135deg, rgba(16, 28, 56, 0.94), rgba(10, 17, 32, 0.96));
+  border: 1.5px solid #EED074;
+  border-radius: 18px;
+  padding: 1.05rem 1.35rem;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), 0 0 24px rgba(238, 208, 116, 0.14);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.ann-badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(238, 208, 116, 0.15);
+  border: 1px solid rgba(238, 208, 116, 0.4);
+  color: #EED074;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.6rem;
+}
+
+.ann-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: annPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes annPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.65; }
+}
+
+.ann-main-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.ann-text-group {
+  flex: 1 1 320px;
+}
+
+.ann-headline {
+  display: block;
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+  margin-bottom: 0.28rem;
+}
+
+.ann-subline {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.88rem;
+  color: #EED074;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 0.25rem;
+}
+
+.ann-cta-hint {
+  display: block;
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.82rem;
+  color: #CBD5E1;
+}
+
+.ann-join-btn {
+  flex-shrink: 0;
+  padding: 0.78rem 1.35rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Photo Campaign Section */
+.photo-campaign-section {
+  position: relative;
+  padding: 5.5rem 1.5rem;
+  background: transparent !important;
+  border-top: 1px solid rgba(238, 208, 116, 0.22);
+  z-index: 2;
+}
+
+.campaign-shell {
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+/* Host Header Card (Reference Style) */
+.campaign-owner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+
+.camp-owner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.camp-owner-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #0A1120;
+  border: 2px solid #EED074;
+  color: #EED074;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.camp-owner-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.camp-owner-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #64748B;
+}
+
+.camp-owner-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0A1120;
+  line-height: 1.25;
+}
+
+.camp-owner-stats {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.03em;
+}
+
+.camp-owner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.camp-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #ECFDF5;
+  border: 1px solid #86EFAC;
+  color: #166534;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.camp-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16A34A;
+  display: inline-block;
+}
+
+.camp-share-link-btn {
+  background: #0A1120;
+  color: #EED074;
+  border: 1px solid #EED074;
+  padding: 0.36rem 0.95rem;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.camp-share-link-btn:hover {
+  background: #162442;
+  transform: translateY(-1px);
+}
+
+/* Main Campaign Form Card */
+.campaign-main-card {
+  background: #FFFFFF;
+  border: 2px solid #EED074;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.45);
+}
+
+.campaign-card-hero {
+  background: linear-gradient(150deg, #070E1E 0%, #122143 60%, #1E3A6E 100%);
+  padding: 1.75rem 1.5rem 1.45rem;
+  text-align: center;
+  border-bottom: 2px solid #EED074;
+}
+
+.camp-hero-title {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: clamp(1.15rem, 2.5vw, 1.48rem);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.38;
+  margin-bottom: 0.35rem;
+}
+
+.camp-hero-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #EED074;
+  margin-bottom: 1.15rem;
+}
+
+.camp-graphic-banner {
+  background: linear-gradient(135deg, #050B18, #0D1B36);
+  border: 1.5px solid rgba(238, 208, 116, 0.65);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  margin-bottom: 1.1rem;
+  box-shadow: inset 0 0 28px rgba(238, 208, 116, 0.08);
+}
+
+.camp-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.camp-banner-kicker {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #CBD5E1;
+}
+
+.camp-banner-ml {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  font-weight: 800;
+  color: #EED074;
+  line-height: 1.2;
+}
+
+.camp-banner-en {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+}
+
+.camp-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.camp-banner-year {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.camp-banner-dates {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.camp-banner-dates span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #EED074;
+  color: #0A1120;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+.camp-banner-venue {
+  font-family: var(--font-malayalam), var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #EED074;
+}
+
+.camp-form-heading {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.03em;
+}
+
+/* Form Body */
+.campaign-card-body {
+  padding: 1.65rem 1.5rem;
+  background: #FFFFFF;
+  color: #0A1120;
+}
+
+.camp-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.camp-field label,
+.camp-field-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #1E3A6E;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.4rem;
+  text-align: left;
+}
+
+.req-star {
+  color: #DC2626;
+}
+
+.camp-field input {
+  width: 100%;
+  padding: 0.82rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #0A1120;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.camp-field input:focus {
+  outline: none;
+  border-color: #0A1120;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(238, 208, 116, 0.35);
+}
+
+/* Vertexbeam-Style Dashed Photo Upload Dropzone */
+.camp-upload-wrap {
+  margin-bottom: 1.15rem;
+}
+
+.camp-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 1.15rem;
+  border: 2px dashed #94A3B8;
+  border-radius: 14px;
+  background: #F8FAFC;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+  text-align: left;
+}
+
+.camp-upload-box:hover {
+  border-color: #0A1120;
+  background: #F1F5F9;
+}
+
+.camp-upload-box.has-image {
+  border-style: solid;
+  border-color: #16A34A;
+  background: #F0FDF4;
+}
+
+.camp-upload-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #0A1120;
+  border: 2px solid #EED074;
+  color: #EED074;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.camp-upload-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camp-upload-text strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0A1120;
+}
+
+.camp-upload-text small {
+  display: block;
+  font-size: 0.8rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Frame Theme Pills */
+.camp-theme-row {
+  margin-bottom: 1.25rem;
+}
+
+.camp-theme-options {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.camp-theme-pill {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.camp-theme-pill.active {
+  background: #0A1120;
+  border-color: #EED074;
+  color: #EED074;
+}
+
+.camp-submit-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 1.5rem;
+  border-radius: 14px;
+  border: 1.5px solid #EED074;
+  background: linear-gradient(135deg, #0A1120, #1E3A6E);
+  color: #EED074;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(10, 17, 32, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.camp-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(10, 17, 32, 0.38);
+}
+
+/* Generated Result Preview */
+.camp-result-area {
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1.5px dashed #CBD5E1;
+  text-align: center;
+}
+
+.camp-result-badge {
+  display: inline-block;
+  background: #ECFDF5;
+  border: 1px solid #86EFAC;
+  color: #166534;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.34rem 0.9rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.camp-preview-frame {
+  max-width: 420px;
+  margin: 0 auto 1.2rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #EED074;
+  box-shadow: 0 18px 40px rgba(10, 17, 32, 0.28);
+  background: #0A1120;
+}
+
+.camp-preview-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.camp-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.camp-action-btn {
+  padding: 0.78rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+.btn-whatsapp {
+  background: #16A34A;
+  color: #FFFFFF;
+  border: 1px solid #15803D;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.32);
+}
+
+.btn-whatsapp:hover {
+  background: #15803D;
+  transform: translateY(-2px);
+}
+
+.camp-reset-btn {
+  background: #F1F5F9 !important;
+  color: #0A1120 !important;
+  border: 1.5px solid #CBD5E1 !important;
+  padding: 0.78rem 1.15rem;
+  font-size: 0.82rem;
+  border-radius: 12px;
+}
+
+/* Info Accordions */
+.campaign-accordions {
+  margin-top: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.camp-accordion-item {
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+  color: #0A1120;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+.camp-accordion-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0A1120;
+  cursor: pointer;
+}
+
+.camp-accordion-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.camp-accordion-item[open] .acc-arrow {
+  transform: rotate(180deg);
+}
+
+.acc-arrow {
+  transition: transform 0.2s ease;
+  color: #1E3A6E;
+}
+
+.camp-accordion-body {
+  padding: 0 1.2rem 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #334155;
+  text-align: left;
+  border-top: 1px solid #F1F5F9;
+}
+
+.camp-accordion-body ol {
+  padding-left: 1.2rem;
+  margin: 0.6rem 0;
+}
+
+.camp-accordion-body li {
+  margin-bottom: 0.35rem;
+}
+
+.camp-privacy-note {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: #1E3A6E;
+  font-weight: 600;
+}
+
+/* Interactive Square Crop Modal */
+.crop-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(5, 10, 22, 0.84);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.crop-modal-overlay.active {
+  display: flex;
+}
+
+.crop-modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: #FFFFFF;
+  border: 2px solid #EED074;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
+  color: #0A1120;
+}
+
+.crop-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.25rem;
+  background: #0A1120;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(238, 208, 116, 0.4);
+}
+
+.crop-modal-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #EED074;
+}
+
+.crop-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.crop-modal-body {
+  padding: 1.1rem;
+  background: #F8FAFC;
+}
+
+.crop-stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0F172A;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: inset 0 0 0 2px #0A1120;
+}
+
+.crop-stage-wrap:active {
+  cursor: grabbing;
+}
+
+#cropCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.crop-guide-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crop-square-frame {
+  position: relative;
+  width: 82%;
+  height: 82%;
+  border: 2px dashed rgba(238, 208, 116, 0.9);
+  box-shadow: 0 0 0 999px rgba(5, 10, 22, 0.45);
+}
+
+.crop-grid-h1,
+.crop-grid-h2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.crop-grid-h1 { top: 33.33%; }
+.crop-grid-h2 { top: 66.66%; }
+
+.crop-grid-v1,
+.crop-grid-v2 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.crop-grid-v1 { left: 33.33%; }
+.crop-grid-v2 { left: 66.66%; }
+
+.crop-circle-hint {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(238, 208, 116, 0.55);
+}
+
+.crop-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+
+.crop-zoom-control {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0A1120;
+}
+
+.crop-zoom-control input[type="range"] {
+  flex: 1;
+  accent-color: #0A1120;
+}
+
+.crop-rotate-btn {
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0A1120;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crop-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+}
+
+.crop-cancel-text-btn {
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #F1F5F9;
+  color: #334155;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crop-confirm-btn {
+  padding: 0.58rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid #EED074;
+  background: #0A1120;
+  color: #EED074;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .camp-fields-grid {
+    grid-template-columns: 1fr;
+  }
+  .camp-graphic-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .camp-banner-right {
+    align-items: flex-start;
+  }
+  .camp-owner-right {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ann-join-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .camp-submit-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Campaign Video Generator & Audio Toggle */
+.camp-audio-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1E3A6E;
+  cursor: pointer;
+  text-align: left;
+}
+
+.camp-audio-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0A1120;
+  flex-shrink: 0;
+}
+
+.camp-submit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.camp-video-btn {
+  background: linear-gradient(135deg, #1E3A6E, #0A1120) !important;
+  color: #FFFFFF !important;
+  border: 2px solid #EED074 !important;
+}
+
+.camp-video-btn:hover {
+  background: linear-gradient(135deg, #274A8B, #111C35) !important;
+  color: #EED074 !important;
+}
+
+.camp-video-btn:disabled,
+.camp-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.camp-video-area {
+  margin-top: 1.55rem;
+  padding-top: 1.35rem;
+  border-top: 1.5px dashed #CBD5E1;
+  text-align: center;
+}
+
+.camp-video-status-badge {
+  background: #0A1120 !important;
+  color: #EED074 !important;
+  border: 1px solid #EED074 !important;
+}
+
+.camp-video-progress-wrap {
+  max-width: 360px;
+  margin: 0 auto 1rem;
+}
+
+.camp-video-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+  border: 1px solid #CBD5E1;
+}
+
+.camp-video-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #0A1120, #D9A520, #EED074);
+  transition: width 0.14s linear;
+}
+
+.camp-video-progress-text {
+  display: block;
+  margin-top: 0.42rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1E3A6E;
+}
+
+.camp-video-stage {
+  max-width: 330px;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto 1.2rem;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2.5px solid #EED074;
+  background: #070E1E;
+  box-shadow: 0 20px 48px rgba(10, 17, 32, 0.35);
+}
+
+#campVideoCanvas,
+#campVideoPlayer {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #070E1E;
+}
