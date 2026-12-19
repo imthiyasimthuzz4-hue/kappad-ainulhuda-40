@@ -880,11 +880,11 @@ document.addEventListener('DOMContentLoaded', () => {
       .then((res) => res.ok ? res.json() : Promise.reject())
       .then(() => {
         const el = syncStatusEl();
-        if (el) el.textContent = `📧 ബുക്കിംഗ് വിവരങ്ങൾ കമ്മിറ്റി ഇമെയിലിലേക്ക് (${COMMITTEE_EMAIL}) അയച്ചു.`;
+        if (el) el.textContent = `ബുക്കിംഗ് വിവരങ്ങൾ കമ്മിറ്റി ഇമെയിലിലേക്ക് (${COMMITTEE_EMAIL}) അയച്ചു.`;
       })
       .catch(() => {
         const el = syncStatusEl();
-        if (el) el.textContent = '📲 താഴെയുള്ള WhatsApp ബട്ടൺ വഴി കമ്മിറ്റിയെ അറിയിക്കാം.';
+        if (el) el.textContent = 'താഴെയുള്ള WhatsApp ബട്ടൺ വഴി കമ്മിറ്റിയെ അറിയിക്കാം.';
       });
 
       if (souvenirReceipt) {
@@ -894,13 +894,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const waUrl = `https://wa.me/${COMMITTEE_WHATSAPP}?text=${waText}`;
         souvenirReceipt.style.display = 'block';
         souvenirReceipt.innerHTML = `
-          <strong>✅ പ്രീ-ബുക്കിംഗ് രേഖപ്പെടുത്തി! (Pre-Booking Recorded)</strong><br>
+          <strong>പ്രീ-ബുക്കിംഗ് രേഖപ്പെടുത്തി (Pre-Booking Recorded)</strong><br>
           <span>Booking ID: <strong>${escapeHTML(bookingId)}</strong></span><br>
           <span>Name: <strong>${escapeHTML(name)}</strong> • Mobile: <strong>${escapeHTML(phone)}</strong></span><br>
           <span>Copies: <strong>${qty}</strong> (Approx. ₹${total.toLocaleString('en-IN')}) • Mode: <strong>${escapeHTML(mode)}</strong></span><br>
           <span>Address: <strong>${escapeHTML(address)}</strong></span><br>
-          <span id="souvEmailStatus" style="display:block;margin-top:0.35rem;font-size:0.82rem;color:#1E3A6E;">⏳ കമ്മിറ്റിയുടെ ഇമെയിലിലേക്ക് വിവരങ്ങൾ അയക്കുന്നു...</span><br>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.6rem 1.05rem;font-size:0.84rem;display:inline-flex;">📲 SEND TO COMMITTEE WHATSAPP (8086206650)</a>
+          <span id="souvEmailStatus" style="display:block;margin-top:0.35rem;font-size:0.82rem;color:#1E3A6E;">കമ്മിറ്റിയുടെ ഇമെയിലിലേക്ക് വിവരങ്ങൾ അയക്കുന്നു...</span><br>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.6rem 1.05rem;font-size:0.84rem;display:inline-flex;">SEND TO COMMITTEE WHATSAPP (8086206650)</a>
         `;
       }
 
@@ -945,57 +945,57 @@ document.addEventListener('DOMContentLoaded', () => {
       const y = now.getFullYear();
 
       if (y === 2026 && m === 11 && d === 24) {
-        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 24 (Day 1) പരിപാടികൾ:</strong></p>
+        return `<p><strong>ഇന്ന് ഡിസംബർ 24 (Day 1) പരിപാടികൾ:</strong></p>
                 <p>• <strong>09:00 AM:</strong> പതാക ഉയർത്തൽ & ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ മഖാം സിയാറത്ത്<br>
                    • <strong>04:30 PM:</strong> ഉദ്ഘാടന സമ്മേളനം & പൂർവ്വ വിദ്യാർത്ഥി സംഗമം<br>
                    • <strong>07:30 PM:</strong> ആത്മീയ മജ്ലിസ് & അനുസ്മരണ പ്രഭാഷണം</p>`;
       }
       if (y === 2026 && m === 11 && d === 25) {
-        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 25 (Day 2) പരിപാടികൾ:</strong></p>
+        return `<p><strong>ഇന്ന് ഡിസംബർ 25 (Day 2) പരിപാടികൾ:</strong></p>
                 <p>• <strong>10:00 AM:</strong> അക്കാദമിക് സെമിനാർ & യൂത്ത് കോൺക്ലേവ്<br>
                    • <strong>02:30 PM:</strong> 12 അൽ ഹുദാ സ്ഥാപനങ്ങളുടെ മഹാ സംഗമം<br>
                    • <strong>07:00 PM:</strong> കൾച്ചറൽ ഈവനിംഗ് & മദ്ഹ് മജ്ലിസ്</p>`;
       }
       if (y === 2026 && m === 11 && d === 26) {
-        return `<p><strong>📅 ഇന്ന് ഡിസംബർ 26 (Day 3 - ഗ്രാൻഡ് ഫിനാലെ):</strong></p>
+        return `<p><strong>ഇന്ന് ഡിസംബർ 26 (Day 3 - സമാപന ദിനം):</strong></p>
                 <p>• <strong>10:00 AM:</strong> ഉലമാ-ഉമറാ സമ്മേളനം<br>
                    • <strong>04:30 PM:</strong> <strong>ഹസനി സനദ് ദാന മഹാ സമ്മേളനം</strong> (100+ പണ്ഡിതർക്ക് സനദ് സമർപ്പണം & പ്രാർത്ഥന)</p>`;
       }
 
-      return `<p><strong>🗓️ സമ്മേളന തീയതി: 2026 ഡിസംബർ 24, 25, 26 (കാപ്പാട്)</strong></p>
+      return `<p><strong>സമ്മേളന തീയതി: 2026 ഡിസംബർ 24, 25, 26 (കാപ്പാട്)</strong></p>
               <p>• <strong>ഡിസംബർ 24 (Day 1):</strong> പതാക ഉയർത്തൽ, മഖാം സിയാറത്ത് (9 AM), ഉദ്ഘാടനം (4:30 PM), ആത്മീയ മജ്ലിസ്.<br>
                  • <strong>ഡിസംബർ 25 (Day 2):</strong> അക്കാദമിക് സെമിനാർ (10 AM), 12 സ്ഥാപനങ്ങളുടെ സംഗമം (2:30 PM), മദ്ഹ് മജ്ലിസ്.<br>
                  • <strong>ഡിസംബർ 26 (Day 3):</strong> ഉലമാ സംഗമം (10 AM), <strong>ഹസനി സനദ് ദാന സമ്മേളനം (4:30 PM)</strong>.</p>
-              <p class="chat-sub-hint">സമ്പൂർണ്ണ പ്രോഗ്രാം ലിസ്റ്റ് ലഭിച്ചാലുടൻ ഇവിടെ അപ്ഡേറ്റ് ചെയ്യുന്നതാണ്!</p>`;
+              <p class="chat-sub-hint">സമ്പൂർണ്ണ പ്രോഗ്രാം ലിസ്റ്റ് ലഭിച്ചാലുടൻ ഇവിടെ അപ്ഡേറ്റ് ചെയ്യുന്നതാണ്.</p>`;
     }
 
     // Match Souvenir
     if (q.includes('സുവനീർ') || q.includes('ബുക്ക') || q.includes('വില') || q.includes('souvenir') || q.includes('book') || q.includes('price') || q.includes('400')) {
-      return `<p><strong>📖 40-ാം വാർഷിക സുവനീർ (പ്രീ-ബുക്കിംഗ്):</strong></p>
-              <p>ഐനുൽ ഹുദയുടെ 40 വർഷത്തെ ചരിത്രവും, PKK ബാവയുടെയും ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെയും ഓർമ്മകളും, 100+ ഹസനി പണ്ഡിതരുടെ ഫോട്ടോകളും അടങ്ങുന്ന സുവനീറിന്റെ ഏകദേശ വില <strong>₹400</strong> ആണ്.</p>
-              <p>മുകളിലുള്ള <a href="#souvenir" style="color:#fde68a;text-decoration:underline;">Souvenir Pre-Booking</a> ഭാഗത്ത് ഇപ്പോൾ തന്നെ കോപ്പികൾ ബുക്ക് ചെയ്യാം!</p>`;
+      return `<p><strong>40-ാം വാർഷിക സുവനീർ (പ്രീ-ബുക്കിംഗ്):</strong></p>
+              <p>ഐനുൽ ഹുദയുടെ 40 വർഷത്തെ ചരിത്രവും, പി.കെ.കെ. ബാവ സാഹിബിന്റെയും ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെയും ഓർമ്മകളും, 100+ ഹസനി പണ്ഡിതരുടെ ഫോട്ടോകളും അടങ്ങുന്ന സുവനീറിന്റെ ഏകദേശ വില <strong>₹400</strong> ആണ്.</p>
+              <p>മുകളിലുള്ള <a href="#souvenir" style="color:#EED074;text-decoration:underline;">Souvenir Pre-Booking</a> ഭാഗത്ത് കോപ്പികൾ ബുക്ക് ചെയ്യാം.</p>`;
     }
 
     // Match Sanad / Graduates / 100 scholars / Batches
     if (q.includes('സനദ്') || q.includes('പണ്ഡിത') || q.includes('കുട്ടികൾ') || q.includes('ബാച്ച്') || q.includes('sanad') || q.includes('grad') || q.includes('batch') || q.includes('100')) {
-      return `<p><strong>🎓 ഹസനി സനദ് ദാനം & 100+ പണ്ഡിതർ:</strong></p>
+      return `<p><strong>ഹസനി സനദ് ദാനം &amp; 100+ പണ്ഡിതർ:</strong></p>
               <p>ജാമിഅ: ഐനുൽ ഹുദയിൽ നിന്നും <strong>6 ബാച്ചുകളിലായി 100-ലധികം</strong> ഹസനി പണ്ഡിതരാണ് ഇത്തവണ സനദ് സ്വീകരിച്ച് പുറത്തിറങ്ങുന്നത്. ഡിസംബർ 26 വൈകുന്നേരം 4:30-ന് സനദ് ദാന സമ്മേളനം നടക്കും.</p>
-              <p>ബാച്ച് തിരിച്ചുള്ള വിവരങ്ങൾ <a href="#graduates" style="color:#fde68a;text-decoration:underline;">Graduates Gallery</a> ഭാഗത്ത് കാണാം.</p>`;
+              <p>ബാച്ച് തിരിച്ചുള്ള വിവരങ്ങൾ <a href="#graduates" style="color:#EED074;text-decoration:underline;">Graduates Gallery</a> ഭാഗത്ത് കാണാം.</p>`;
     }
 
     // Match Location / How to reach / Kappad / Bus / Auto
     if (q.includes('വഴി') || q.includes('എത്ത') || q.includes('സ്ഥലം') || q.includes('കാപ്പാട്') || q.includes('ബസ്') || q.includes('ഓട്ടോ') || q.includes('route') || q.includes('reach') || q.includes('location') || q.includes('map') || q.includes('where')) {
-      return `<p><strong>📍 കാപ്പാട് വേദിയിലേക്ക് എത്തിച്ചേരാൻ:</strong></p>
+      return `<p><strong>കാപ്പാട് വേദിയിലേക്ക് എത്തിച്ചേരാൻ:</strong></p>
               <p>• <strong>ബസ് മാർഗ്ഗം:</strong> NH 66-ൽ <strong>തിരുവങ്ങൂർ (Thiruvangoor)</strong> ഇറങ്ങുക (കോഴിക്കോട് നിന്ന് ~₹25).<br>
                  • <strong>ഓട്ടോ:</strong> തിരുവങ്ങൂർ നിന്ന് കാപ്പാട് ഐനുൽ ഹുദാ കാമ്പസിലേക്ക് ~₹30–₹45.<br>
                  • <strong>ട്രെയിൻ:</strong> കൊയിലാണ്ടി (9 km) / കോഴിക്കോട് (18 km).<br>
                  • <strong>വിലാസം:</strong> Kappad Ainul Huda Orphanage & Jamia Ainul Huda, Kappad P.O., Kozhikode - 673304.</p>`;
     }
 
-    // Match History / PKK Bava / Khazi / 1986
+    // Match History / PKK Bava Sahib / Khazi / 1986
     if (q.includes('ബാവ') || q.includes('ഖാസി') || q.includes('ചരിത്ര') || q.includes('bava') || q.includes('khazi') || q.includes('1498') || q.includes('1986') || q.includes('history')) {
-      return `<p><strong>⛵ ചരിത്രമുറങ്ങുന്ന കാപ്പാടും ഐനുൽ ഹുദയും:</strong></p>
-              <p>1498-ൽ വാസ്കോഡഗാമയുടെ കപ്പലുകൾ അടുത്ത കാപ്പാട് തീരത്ത്, 1986-ൽ മഹാനായ <strong>പി.കെ.കെ. ബാവയുടെ (PKK Bava)</strong> വിശുദ്ധ ചിന്തയിലും സമുന്നത പണ്ഡിതൻ <strong>ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ</strong> നേതൃത്വത്തിലുമാണ് അനാഥ മക്കൾക്ക് തണലായി ഐനുൽ ഹുദാ ഉദയം ചെയ്തത്. ഇന്ന് 12 സ്ഥാപനങ്ങളുടെ മഹാ വിജ്ഞാന സാമ്രാജ്യമായി വളർന്നിരിക്കുന്നു!</p>`;
+      return `<p><strong>ചരിത്രമുറങ്ങുന്ന കാപ്പാടും ഐനുൽ ഹുദയും:</strong></p>
+              <p>1498-ൽ വാസ്കോഡഗാമയുടെ കപ്പലുകൾ അടുത്ത കാപ്പാട് തീരത്ത്, 1986-ൽ <strong>പി.കെ.കെ. ബാവ സാഹിബിന്റെ (P.K.K. Bava Sahib)</strong> വിശുദ്ധ ചിന്തയിലും സമുന്നത പണ്ഡിതൻ <strong>ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാരുടെ</strong> നേതൃത്വത്തിലുമാണ് അനാഥ മക്കൾക്ക് തണലായി ഐനുൽ ഹുദാ ഉദയം ചെയ്തത്. ഇന്ന് 12 പ്രമുഖ സ്ഥാപനങ്ങളുടെ സമുച്ചയമായി വളർന്നിരിക്കുന്നു.</p>`;
     }
 
     // Default helpful response
@@ -1091,9 +1091,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).catch(() => {});
       }
-      campShareLinkBtn.innerHTML = '<span>✓ Copied!</span>';
+      campShareLinkBtn.innerHTML = '<span>Link Copied</span>';
       setTimeout(() => {
-        campShareLinkBtn.innerHTML = '<span>🔗 Share</span>';
+        campShareLinkBtn.innerHTML = '<span>Copy Link</span>';
       }, 2200);
     });
   }
@@ -1553,16 +1553,29 @@ document.addEventListener('DOMContentLoaded', () => {
       // 8. Bottom 3-Column Program Highlights | Circle Seal | Date & Venue
       const rowY = titleY + 148;
 
-      // Left Info Column
+      // Left Info Column with crisp drawn diamond bullets (zero emojis)
+      ctx.fillStyle = crimsonTitle;
+      ctx.save();
+      ctx.translate(82, rowY + 8);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(82, rowY + 98);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.restore();
+
       ctx.textAlign = 'left';
       ctx.fillStyle = darkInk;
       ctx.font = '800 22px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('🎓  ഹസനി സനദ് ദാന', 76, rowY + 16, 330);
-      ctx.fillText('     മഹാ സമ്മേളനം', 76, rowY + 46, 330);
+      ctx.fillText('ഹസനി സനദ് ദാന', 102, rowY + 16, 305);
+      ctx.fillText('മഹാ സമ്മേളനം', 102, rowY + 46, 305);
 
       ctx.font = '800 21px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('📖  40-ാം വാർഷിക സുവനീർ', 76, rowY + 106, 330);
-      ctx.fillText('     & 12 സ്ഥാപന സംഗമം', 76, rowY + 136, 330);
+      ctx.fillText('40-ാം വാർഷിക സുവനീർ', 102, rowY + 106, 305);
+      ctx.fillText('& 12 സ്ഥാപന സംഗമം', 102, rowY + 136, 305);
 
       // Center Circular Seal ("Kappad Beach Rd • Pin 673304")
       const sealCX = 516;
@@ -1925,7 +1938,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('MAY 20, 1498  •  HISTORIC KAPPAD SHORES', W / 2, 235 + textUp, SAFE_W);
+      ctx.fillText('1498  •  KAPPAD COAST', W / 2, 235 + textUp, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 42px "Noto Sans Malayalam", sans-serif';
@@ -1943,17 +1956,17 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = '#EED074';
       ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('1498-ൽ വാസ്കോഡഗാമ കപ്പലിറങ്ങിയ', W / 2, 916 - textUp * 0.35, SAFE_W - 40);
-      ctx.fillText('അറബിക്കടലിന്റെ ചരിത്ര തീരം...', W / 2, 958 - textUp * 0.35, SAFE_W - 40);
+      ctx.fillText('അറബിക്കടലിന്റെ ചരിത്ര തീരം', W / 2, 958 - textUp * 0.35, SAFE_W - 40);
 
       ctx.fillStyle = '#CBD5E1';
       ctx.font = '700 18px Montserrat, sans-serif';
-      ctx.fillText('WHERE GLOBAL MARITIME HISTORY BEGAN', W / 2, 1006 - textUp * 0.35, SAFE_W - 40);
+      ctx.fillText('KAPPAD MARITIME HERITAGE', W / 2, 1006 - textUp * 0.35, SAFE_W - 40);
       ctx.restore();
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 2 (5.8s - 11.4s): Zamorin Defense & PKK Bava's Compassionate Dream
-    // Matches Voiceover s2 (6.00s - 11.04s)
+    // SCENE 2 (5.8s - 11.4s): Zamorin Defense & P.K.K. Bava Sahib's Vision
+    // Matches Voiceover s2 (6.17s - 10.00s)
     // ------------------------------------------------------------------------
     if (elapsedSec >= 5.8 && elapsedSec < 11.5) {
       const localT = elapsedSec - 5.8;
@@ -1969,12 +1982,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const s2Ease = (1 - easeOutCubic(localT / 1.0)) * 24;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillText('FROM STRUGGLE TO HOPE', W / 2, 240 + s2Ease, SAFE_W);
+      ctx.font = '800 21px Montserrat, sans-serif';
+      ctx.fillText('FOUNDING VISION', W / 2, 240 + s2Ease, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 36px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('സാമൂതിരി പോരാടിയ തീരം', W / 2, 306 + s2Ease, SAFE_W);
+      ctx.fillText('കാപ്പാടിന്റെ കരുതൽ സ്വപ്നം', W / 2, 306 + s2Ease, SAFE_W);
 
       const qAlpha = clamp01((localT - 0.35) / 0.65);
       ctx.save();
@@ -1988,8 +2001,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.stroke();
 
       ctx.fillStyle = '#EED074';
-      ctx.font = '800 24px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('പി.കെ.കെ. ബാവ (PKK Bava)', W / 2, 510, SAFE_W - 48);
+      ctx.font = '800 25px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('പി.കെ.കെ. ബാവ സാഹിബ്', W / 2, 510, SAFE_W - 48);
+      ctx.font = '700 22px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('കരുണയോടെ കണ്ട വിശുദ്ധ സ്വപ്നം', W / 2, 554, SAFE_W - 48);
 
       ctx.strokeStyle = 'rgba(238, 208, 116, 0.35)';
@@ -2002,12 +2016,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 24px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('"അനാഥ മക്കൾക്ക് അഭയവും അറിവും നൽകുന്ന', W / 2, 650, SAFE_W - 48);
-      ctx.fillText('ഒരു വിജ്ഞാന സാമ്രാജ്യം ഈ തീരത്ത്', W / 2, 698, SAFE_W - 48);
+      ctx.fillText('ഒരു വിജ്ഞാന കേന്ദ്രം ഈ തീരത്ത്', W / 2, 698, SAFE_W - 48);
       ctx.fillText('ഉയർന്നുവരണം!"', W / 2, 746, SAFE_W - 48);
 
       ctx.fillStyle = '#CBD5E1';
       ctx.font = '700 17px Montserrat, sans-serif';
-      ctx.fillText('A SANCTUARY OF CARE & EDUCATION', W / 2, 814, SAFE_W - 48);
+      ctx.fillText('P.K.K. BAVA SAHIB  •  AINUL HUDA GENESIS', W / 2, 814, SAFE_W - 48);
       ctx.restore();
       ctx.restore();
     }
@@ -2092,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#EED074';
       ctx.font = '800 21px Montserrat, sans-serif';
-      ctx.fillText('1986 – 2026  •  FOUR DECADES OF GRACE', W / 2, 492 + slide4, SAFE_W);
+      ctx.fillText('1986 – 2026  •  40 YEARS OF SERVICE', W / 2, 492 + slide4, SAFE_W);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 38px "Noto Sans Malayalam", sans-serif';
@@ -2100,7 +2114,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.fillStyle = '#EED074';
       ctx.font = '700 25px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('12 മഹാ പ്രസ്ഥാനങ്ങൾ • 350+ ഹസനി പണ്ഡിതർ', W / 2, 616 + slide4, SAFE_W);
+      ctx.fillText('12 സ്ഥാപനങ്ങൾ • 350+ ഹസനി പണ്ഡിതർ', W / 2, 616 + slide4, SAFE_W);
 
       ctx.fillStyle = 'rgba(10, 17, 32, 0.84)';
       drawRoundedRect(ctx, 56, 915 - slide4 * 0.3, W - 112, 130, 20);
@@ -2121,8 +2135,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ------------------------------------------------------------------------
-    // SCENE 5 (22.2s - 30.0s): User Photo + Name + Grand Finale "ഞാനും കാപ്പാട്ടേക്ക് !"
-    // Matches Voiceover s5 (22.45s - 29.48s)
+    // SCENE 5 (22.2s - 30.0s): Dignified Portrait End-Card "ഞാനും കാപ്പാട്ടേക്ക് !"
+    // Matches Voiceover s5 (22.35s - 28.07s)
     // ------------------------------------------------------------------------
     if (elapsedSec >= 22.2) {
       const localT = elapsedSec - 22.2;
@@ -2135,37 +2149,20 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.drawImage(scene5Bg, 0, 0, W, H);
       }
 
-      // Subtle orbiting sparkles around portrait
-      ctx.fillStyle = isIvory ? 'rgba(180, 139, 40, 0.42)' : 'rgba(238, 208, 116, 0.5)';
-      for (let i = 0; i < 12; i++) {
-        const angle = (i / 12) * Math.PI * 2 + elapsedSec * 0.45;
-        const rad = 225 + (i % 3) * 44;
-        const sx = W / 2 + Math.cos(angle) * rad;
-        const sy = 405 + Math.sin(angle) * rad;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 2.5 + (i % 2), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Centered User Portrait Reveal
-      const picScale = 0.8 + easeOutCubic(localT / 0.85) * 0.2;
+      // Centered User Portrait Reveal with classic clean double border (zero AI sparkles)
+      const picScale = 0.84 + easeOutCubic(localT / 0.85) * 0.16;
       const cx = W / 2;
       const cy = 400;
       const radius = 165 * picScale;
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(elapsedSec * 0.35);
       ctx.beginPath();
-      ctx.setLineDash([14, 10]);
-      ctx.arc(0, 0, radius + 15, 0, Math.PI * 2);
-      ctx.strokeStyle = isIvory ? '#B48B28' : 'rgba(238, 208, 116, 0.75)';
-      ctx.lineWidth = 2.5;
+      ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+      ctx.strokeStyle = isIvory ? 'rgba(180, 139, 40, 0.45)' : 'rgba(238, 208, 116, 0.45)';
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.restore();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius + 5, 0, Math.PI * 2);
       ctx.fillStyle = isIvory ? '#B48B28' : '#EED074';
       ctx.fill();
 
@@ -2678,7 +2675,7 @@ document.addEventListener('DOMContentLoaded', () => {
       campVideoPlayer.removeAttribute('src');
     }
     if (campVideoStatusBadge) {
-      campVideoStatusBadge.textContent = '⚡ 30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ അതിവേഗം നിർമ്മിക്കുന്നു...';
+      campVideoStatusBadge.textContent = '30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറാക്കുന്നു...';
     }
 
     const LOGICAL_W = 720;
@@ -2724,7 +2721,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (campVideoProgressFill) campVideoProgressFill.style.width = `${pct}%`;
       if (campVideoProgressText) {
         let label = '1498 കാപ്പാട് ചരിത്രം...';
-        if (elapsedSec >= 5.8 && elapsedSec < 11.1) label = 'സാമൂതിരി & പി.കെ.കെ. ബാവ...';
+        if (elapsedSec >= 5.8 && elapsedSec < 11.1) label = 'പി.കെ.കെ. ബാവ സാഹിബിന്റെ സ്വപ്നം...';
         else if (elapsedSec >= 11.1 && elapsedSec < 16.9) label = '1986 ഖാസി കുഞ്ഞിഹസ്സൻ മുസ്ലിയാർ...';
         else if (elapsedSec >= 16.9 && elapsedSec < 22.2) label = '40 വർഷങ്ങൾ & 12 സ്ഥാപനങ്ങൾ...';
         else if (elapsedSec >= 22.2) label = 'നിങ്ങളുടെ ഫോട്ടോ & "ഞാനും കാപ്പാട്ടേക്ക് !"...';
@@ -2874,13 +2871,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (campVideoStatusBadge) {
         campVideoStatusBadge.textContent = audioMode === 'mute'
-          ? '✨ നിങ്ങളുടെ 30 സെക്കന്റ് "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!'
-          : '✨ വോയിസും മ്യൂസിക്കും ചേർത്ത 30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി!';
+          ? 'നിങ്ങളുടെ 30 സെക്കന്റ് "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി'
+          : 'വോയിസും മ്യൂസിക്കും ചേർത്ത 30s "ഞാനും കാപ്പാട്ടേക്ക് !" വീഡിയോ തയ്യാറായി';
       }
       if (campVideoActions) campVideoActions.style.display = 'flex';
     } else {
       if (campVideoStatusBadge) {
-        campVideoStatusBadge.textContent = '🎬 30 സെക്കന്റ് ലൈവ് പ്രിവ്യൂ പൂർത്തിയായി!';
+        campVideoStatusBadge.textContent = '30 സെക്കന്റ് ലൈവ് പ്രിവ്യൂ പൂർത്തിയായി';
       }
       if (campVideoActions) campVideoActions.style.display = 'flex';
     }

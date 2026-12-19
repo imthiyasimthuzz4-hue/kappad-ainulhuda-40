@@ -7856,3 +7856,91 @@ select option {
     font-size: 0.82rem !important;
   }
 }
+
+/* ==========================================================================
+   HUMANIZED EDITORIAL ICONOGRAPHY & REFINED EXECUTIVE CRAFT
+   ========================================================================== */
+.ui-svg-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.ui-svg-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.ui-svg-lg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ui-svg-xl {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.conf-feat-icon,
+.reach-icon,
+.addr-icon,
+.panel-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0A1120 !important;
+}
+
+.maritime-badge-item .m-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0A1120 !important;
+  flex-shrink: 0;
+}
+
+.s-bullet-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #B48B28;
+  transform: rotate(45deg);
+  display: inline-block;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* Understated Human Editorial Framing on White Cards */
+:is(.kappad-hist-card, .timeline-card, .inst-card, .campus-main-photo-card, .conf-feat-card, .session-card, .reach-card, .campus-address-card, .souvenir-showcase-card, .souvenir-booking-card, .comment-board-panel, .event-chatbot-panel) {
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.28) !important;
+}
+
+:is(.highlight-hist-card, .highlight-inst, .highlight-session, .highlight-fare-card, .souvenir-showcase-card, .souvenir-booking-card, .event-chatbot-panel) {
+  border-color: rgba(200, 162, 75, 0.6) !important;
+  border-top: 3px solid #D4B155 !important;
+}
+
+.chatbot-avatar {
+  font-size: 0.92rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+}
